@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>MyGold — Catat Aset Emas</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MyGold">
-  <meta name="theme-color" content="#059669">
+  <meta name="theme-color" content="#070B14">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +68,7 @@
       height: 100%;
       margin: 0;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg-outer);
+      background: #070B14;
       color: var(--text-main);
       transition: background 0.2s ease, color 0.2s ease;
     }
@@ -76,9 +76,12 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     .app-shell {
+      width: 100%;
       height: 100%;
       height: 100dvh;
-      max-width: 430px;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      max-width: 100%;
       margin: 0 auto;
       background: var(--bg-app);
       display: flex;
@@ -90,7 +93,9 @@
       body { padding: 16px 0; display: flex; align-items: center; justify-content: center; }
       .app-shell {
         height: min(850px, 95dvh);
+        min-height: 0;
         width: 100%;
+        max-width: 430px;
         border-radius: 32px;
         box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--border);
       }
@@ -141,7 +146,8 @@
       transform: rotate(-12deg);
     }
 
-    .safe-top { padding-top: max(14px, env(safe-area-inset-top)); }
+    .safe-top { padding-top: max(16px, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
     .safe-bottom { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
 
     .card {
@@ -766,7 +772,7 @@
     </section>
 
     <!-- ONBOARDING STEP 1: WELCOME (PILIHAN 1 · DARK NEON VAULT) -->
-    <section id="screen-onboarding" class="hidden screen-z flex-1 flex flex-col justify-between px-6 safe-top pb-7 overflow-y-auto no-scrollbar fade-in">
+    <section id="screen-onboarding" class="hidden screen-z flex-1 flex flex-col justify-between px-6 safe-top safe-bottom overflow-y-auto no-scrollbar fade-in">
       <div class="ob-vault-mesh"></div>
       <div class="ob-vault-line"></div>
       <div class="ob-vault-line gold"></div>
