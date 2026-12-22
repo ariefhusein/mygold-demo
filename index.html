@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>MyGold IDN — Catat Aset Emas</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,75 +16,88 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-outer: #DCE4E0;
-      --bg-app: #E9EFEF;
+      --bg-outer: #E4E4DE;
+      --bg-app: #F6F6F2;
       --bg-card: #FFFFFF;
-      --bg-subtle: #EDF2F1;
-      --border: #CBD5D2;
-      --card-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.07);
+      --bg-subtle: #EFEFE9;
+      --border: rgba(15, 23, 42, 0.08);
+      --card-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
       --text-main: #0F172A;
-      --text-muted: #526277;
-      --text-faint: #8494A7;
+      --text-muted: #556270;
+      --text-faint: #8A96A3;
 
       --accent-green: #059669;
-      --accent-green-soft: #E6F7F0;
-      --accent-gold: #D97706;
-      --accent-gold-soft: #FEF4DF;
+      --accent-green-soft: #E5F8F0;
+      --accent-gold: #C88A14;
+      --accent-gold-soft: #FDF3DC;
       --accent-red: #E11D48;
       --accent-red-soft: #FDEBF0;
 
-      --hero-bg: linear-gradient(135deg, #059669 0%, #047857 60%, #065F46 100%);
-      --hero-shadow: 0 18px 36px -14px rgba(5, 150, 105, 0.42);
+      --hero-bg: radial-gradient(circle at 90% 12%, rgba(0, 245, 160, 0.28) 0%, transparent 45%), radial-gradient(circle at 10% 92%, rgba(245, 196, 81, 0.22) 0%, transparent 46%), linear-gradient(135deg, #065F46 0%, #044E3B 55%, #022C22 100%);
+      --hero-shadow: 0 20px 40px -14px rgba(4, 78, 59, 0.45);
       --glow-green: none;
       --glow-gold: none;
       --glow-red: none;
     }
 
     body.dark {
-      --bg-outer: #03050A;
-      --bg-app: #070B14;
-      --bg-card: #101725;
-      --bg-subtle: #182235;
-      --border: #26344D;
-      --card-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.55);
-      --text-main: #F8FAFC;
-      --text-muted: #94A3B8;
-      --text-faint: #64748B;
+      --bg-outer: #030706;
+      --bg-app: #060D0B;
+      --bg-card: #0D1815;
+      --bg-subtle: #142621;
+      --border: rgba(0, 245, 160, 0.14);
+      --card-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.65);
+      --text-main: #F3FAF7;
+      --text-muted: #93ADA4;
+      --text-faint: #627B73;
 
       --accent-green: #00F5A0;
-      --accent-green-soft: rgba(0, 245, 160, 0.13);
-      --accent-gold: #FFD166;
-      --accent-gold-soft: rgba(255, 209, 102, 0.13);
-      --accent-red: #FF4D6D;
-      --accent-red-soft: rgba(255, 77, 109, 0.14);
+      --accent-green-soft: rgba(0, 245, 160, 0.14);
+      --accent-gold: #F5C451;
+      --accent-gold-soft: rgba(245, 196, 81, 0.14);
+      --accent-red: #FF5C7C;
+      --accent-red-soft: rgba(255, 92, 124, 0.15);
 
-      --hero-bg: linear-gradient(135deg, #0D1F22 0%, #101827 58%, #1F190C 100%);
-      --hero-shadow: 0 14px 32px -12px rgba(0, 245, 160, 0.28);
-      --glow-green: 0 0 16px rgba(0, 245, 160, 0.36);
-      --glow-gold: 0 0 16px rgba(255, 209, 102, 0.32);
-      --glow-red: 0 0 14px rgba(255, 77, 109, 0.3);
+      --hero-bg: radial-gradient(circle at 90% 10%, rgba(0, 245, 160, 0.30) 0%, transparent 46%), radial-gradient(circle at 10% 95%, rgba(245, 196, 81, 0.18) 0%, transparent 46%), linear-gradient(145deg, #072A21 0%, #0B1B17 58%, #151A12 100%);
+      --hero-shadow: 0 18px 40px -12px rgba(0, 245, 160, 0.24), 0 0 0 1px rgba(0, 245, 160, 0.24);
+      --glow-green: 0 0 18px rgba(0, 245, 160, 0.40);
+      --glow-gold: 0 0 16px rgba(245, 196, 81, 0.32);
+      --glow-red: 0 0 14px rgba(255, 92, 124, 0.32);
     }
 
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html, body {
       width: 100%;
       height: 100%;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
       margin: 0;
       padding: 0;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #070B14;
+      background: var(--bg-card);
       color: var(--text-main);
       overflow: hidden;
+      touch-action: pan-y;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
       transition: background 0.2s ease, color 0.2s ease;
+    }
+    @media (max-width: 639px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+    @media (min-width: 640px) {
+      html, body { background: #070B14; }
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     .app-shell {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
-      height: 100%;
       margin: 0 auto;
       background: var(--bg-app);
       display: flex;
@@ -114,6 +127,7 @@
       transition: opacity 0.25s ease;
       z-index: 0;
     }
+    body.dark { background: #060D0B; }
     body.dark .neon-ribbon-layer { opacity: 1; }
     .ribbon-1 {
       position: absolute;
@@ -150,8 +164,8 @@
     }
 
     .safe-top { padding-top: max(16px, env(safe-area-inset-top)); }
-    .safe-bottom { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
-    .safe-bottom { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+    .safe-bottom { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    #bottom-nav { padding-bottom: max(22px, calc(env(safe-area-inset-bottom) + 6px)); }
 
     .card {
       background: var(--bg-card);
@@ -1037,15 +1051,19 @@
 
     <!-- TAMBAH (+ Upload Foto Invoice) -->
     <section id="screen-tambah" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-24 fade-in">
-      <div class="px-5 pt-2 pb-2">
-        <h1 class="text-2xl font-extrabold text-main tracking-tight" data-i18n="add_title">Catat Transaksi</h1>
+      <div class="px-5 pt-2 pb-2 flex items-center justify-between gap-2">
+        <h1 id="tambah-title" class="text-2xl font-extrabold text-main tracking-tight" data-i18n="add_title">Catat Transaksi</h1>
+        <button id="btn-cancel-edit" onclick="cancelEditTx(true)" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-red-soft c-red">Batal Edit</button>
+      </div>
+      <div id="edit-tx-banner" class="hidden mx-5 mb-2.5 px-3.5 py-2 rounded-xl bg-gold-soft c-gold text-xs font-semibold flex items-center justify-between">
+        <span>Sedang mengedit transaksi tersimpan</span>
       </div>
 
       <div class="px-5 space-y-3.5">
         <div class="grid grid-cols-3 p-1 rounded-xl card">
           <button onclick="setTxType('beli')" id="tx-beli" class="py-2 rounded-lg text-xs font-bold btn-pastel-beli transition" data-i18n="act_buy">Beli</button>
           <button onclick="setTxType('jual')" id="tx-jual" class="py-2 rounded-lg text-xs font-semibold text-muted transition" data-i18n="act_sell">Jual</button>
-          <button onclick="notifyCetakSoon()" id="tx-cetak" class="py-1.5 rounded-lg text-xs font-semibold text-muted opacity-75 transition leading-tight flex flex-col items-center gap-0.5"><span>Cetak Fisik</span><span class="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-gold-soft c-gold leading-none">Coming Soon</span></button>
+          <button onclick="notifyCetakSoon()" id="tx-cetak" class="py-1.5 rounded-lg text-xs font-semibold text-muted opacity-75 transition leading-tight flex flex-col items-center gap-0.5"><span>Cetak Fisik</span><span class="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-gold-soft c-gold leading-none">Coming Soon PRO</span></button>
         </div>
 
         <div id="standard-tx-form" class="space-y-3.5">
@@ -1096,7 +1114,7 @@
                 <span class="text-sm font-medium text-main" id="price-label">Total harga dibayar</span>
                 <div class="flex items-center gap-1">
                   <span class="text-sm font-semibold text-faint">Rp</span>
-                  <input id="input-price" type="text" inputmode="numeric" placeholder="Contoh: 2.300.000" oninput="formatRpInput(this); updatePriceCalc()" class="w-32 text-right font-bold text-sm text-main bg-transparent focus:outline-none">
+                  <input id="input-price" type="text" inputmode="numeric" placeholder="2.300.000" oninput="formatRpInput(this); updatePriceCalc()" class="w-36 text-right font-bold text-sm text-main bg-transparent focus:outline-none">
                 </div>
               </div>
               <div class="mt-2 flex items-center justify-between gap-2">
@@ -1174,7 +1192,7 @@
                 <span class="text-sm font-medium text-main">Biaya cetak (Rp)</span>
                 <div class="flex items-center gap-1">
                   <span class="text-sm font-semibold text-faint">Rp</span>
-                  <input id="cetak-fee" type="text" inputmode="numeric" placeholder="Contoh: 150.000" oninput="formatRpInput(this); updateCetakPreview()" class="w-32 text-right font-bold text-sm text-main bg-transparent focus:outline-none">
+                  <input id="cetak-fee" type="text" inputmode="numeric" placeholder="150.000" oninput="formatRpInput(this); updateCetakPreview()" class="w-36 text-right font-bold text-sm text-main bg-transparent focus:outline-none">
                 </div>
               </div>
               <p id="cetak-modal-preview" class="text-[11px] c-gold font-semibold mt-2">Modal baru dihitung otomatis.</p>
@@ -1359,7 +1377,7 @@
             <div>
               <div class="flex items-center gap-2">
                 <p class="text-sm font-semibold text-main" data-i18n="backup_title">Back Up Data</p>
-                <span class="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-gold-soft c-gold leading-none">Coming Soon</span>
+                <span class="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-gold-soft c-gold leading-none">Coming Soon PRO</span>
               </div>
               <p class="text-[11px] text-muted">Format Excel / kirim lewat WhatsApp</p>
             </div>
@@ -1448,7 +1466,7 @@
     </section>
 
     <!-- Bottom Nav -->
-    <nav id="bottom-nav" class="screen-z absolute bottom-0 inset-x-0 card border-x-0 border-b-0 px-2 pt-2 safe-bottom grid grid-cols-5 z-20" style="border-radius:0">
+    <nav id="bottom-nav" class="screen-z fixed sm:absolute bottom-0 inset-x-0 card border-x-0 border-b-0 px-2 pt-2 safe-bottom grid grid-cols-5 z-20" style="border-radius:0">
       <button onclick="switchScreen('beranda')" id="nav-beranda" class="flex flex-col items-center gap-0.5 nav-active">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
         <span class="text-[10px] font-bold" data-i18n="nav_home">Beranda</span>
@@ -1575,6 +1593,23 @@
   </div>
 
   <script>
+    // Kunci pinch-zoom & double-tap zoom di iOS Safari (iOS 10+ mengabaikan user-scalable=no)
+    (function lockMobileZoom() {
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
+        document.addEventListener(evt, e => e.preventDefault(), { passive: false });
+      });
+      document.addEventListener('touchmove', e => {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', e => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300 && !e.target.closest('button, input, select, textarea, a, label')) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+    })();
     const STORAGE_KEY = 'mygold_pwa_state_v4';
     const ACCOUNTS_KEY = 'mygold_accounts_v1';
     const ACTIVE_EMAIL_KEY = 'mygold_active_email_v1';
@@ -1780,10 +1815,19 @@
     }
     function persistState() {
       if (!currentEmail) return;
-      try { localStorage.setItem(accountStateKey(currentEmail), JSON.stringify(state)); } catch (e) {}
+      try {
+        localStorage.setItem(accountStateKey(currentEmail), JSON.stringify(state));
+      } catch (e) {
+        if (typeof showToast === 'function') {
+          showToast('Penyimpanan browser penuh! Hapus foto struk lama agar data tetap tersimpan.');
+        }
+      }
     }
 
-    function fmtRp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
+    function fmtRp(n) {
+      const r = Math.round(n);
+      return (r < 0 ? '-Rp' : 'Rp') + Math.abs(r).toLocaleString('id-ID');
+    }
     function fmtGram(n) { return Number(n.toFixed(2)).toString().replace('.', ',') + ' g'; }
 
     function showToast(msg) {
@@ -1798,9 +1842,9 @@
       }, 2400);
     }
 
-    function notifyCetakSoon() { showToast('Fitur Cetak Fisik segera hadir (Coming Soon)'); }
+    function notifyCetakSoon() { showToast('Fitur Cetak Fisik segera hadir (Coming Soon PRO)'); }
     function notifyBackupSoon() {
-      showToast('Fitur cadangan Excel / WA segera hadir!');
+      showToast('Fitur Back Up & Restore segera hadir (Coming Soon PRO)');
     }
 
     function populateProvinces() {
@@ -2230,10 +2274,16 @@
       if (costEl) costEl.textContent = state.hideBalance ? 'Rp ••••••' : fmtRp(pf.totalCost);
       document.getElementById('portfolio-split').textContent = state.hideBalance ? '•• g fisik · •• g digital' : `${fmtGram(pf.fisikWeight)} fisik · ${fmtGram(pf.digitalWeight)} digital`;
       const profitEl = document.getElementById('portfolio-profit');
-      if (state.hideBalance) profitEl.textContent = '••••••';
-      else {
-        const sign = pf.profit > 0 ? '+' : '';
-        profitEl.textContent = `${sign}${fmtRp(pf.profit)} (${sign}${pf.pct.toFixed(1)}%)`;
+      if (state.hideBalance) {
+        profitEl.textContent = '••••••';
+        profitEl.className = 'text-[13px] font-bold mt-0.5 text-white/80 whitespace-nowrap tabular-nums';
+      } else {
+        const isNeg = pf.profit < 0;
+        const sign = pf.profit > 0 ? '+' : (isNeg ? '-' : '');
+        profitEl.textContent = `${sign}${fmtRp(Math.abs(pf.profit))} (${sign}${Math.abs(pf.pct).toFixed(1).replace('.', ',')}%)`;
+        profitEl.className = isNeg
+          ? 'text-[13px] font-bold mt-0.5 text-rose-300 whitespace-nowrap tabular-nums'
+          : 'text-[13px] font-bold mt-0.5 text-emerald-300 whitespace-nowrap tabular-nums';
       }
 
       const target = state.goal.targetGram || 25;
@@ -2358,7 +2408,7 @@
                     </div>
                     <div class="text-right shrink-0">
                       <p class="font-bold text-sm text-main">${state.hideBalance ? '••••' : fmtRp(r.nowVal)}</p>
-                      <p class="text-[11px] font-semibold ${pColor}">${state.hideBalance ? '•••' : `${sign}${fmtRp(r.profit)} (${sign}${r.pct.toFixed(1)}%)`}</p>
+                      <p class="text-[11px] font-semibold ${pColor}">${state.hideBalance ? '•••' : `${sign}${fmtRp(r.profit)} (${sign}${r.pct.toFixed(1).replace('.', ',')}%)`}</p>
                     </div>
                   </div>
                   <div class="flex items-center justify-between text-[10px] text-muted pt-1.5 border-t border-theme">
@@ -2412,7 +2462,7 @@
       const sign = pf.profit > 0 ? '+' : '';
       const target = state.goal.targetGram || 25;
       const gPct = Math.min(100, (pf.totalWeight / target) * 100).toFixed(0);
-      const text = `Progres nabung emas ${state.goal.purpose}: ${gPct}% tercapai (${state.location})! Performa ${sign}${pf.pct.toFixed(1)}% bareng MyGold IDN.`;
+      const text = `Progres nabung emas ${state.goal.purpose}: ${gPct}% tercapai (${state.location})! Performa ${sign}${pf.pct.toFixed(1).replace('.', ',')}% bareng MyGold IDN.`;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
         else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
@@ -2636,14 +2686,41 @@
     function handleInvoiceUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        ui.pendingInvoiceData = reader.result;
+      const finishInvoice = (dataUrl) => {
+        ui.pendingInvoiceData = dataUrl;
         ui.pendingInvoiceName = file.name || 'invoice.jpg';
         document.getElementById('invoice-preview-img').src = ui.pendingInvoiceData;
         document.getElementById('invoice-file-name').textContent = ui.pendingInvoiceName;
         document.getElementById('invoice-preview-wrap').classList.remove('hidden');
-        showToast('Foto invoice siap disimpan');
+        showToast('Foto invoice siap disimpan (otomatis dikompres)');
+      };
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = 900;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const cx = c.getContext('2d');
+            cx.fillStyle = '#FFFFFF';
+            cx.fillRect(0, 0, w, h);
+            cx.drawImage(img, 0, 0, w, h);
+            finishInvoice(c.toDataURL('image/jpeg', 0.72));
+          } catch (e) {
+            finishInvoice(reader.result);
+          }
+        };
+        img.onerror = () => finishInvoice(reader.result);
+        img.src = reader.result;
       };
       reader.readAsDataURL(file);
       event.target.value = '';
@@ -2663,7 +2740,7 @@
     function closeInvoiceModal() { document.getElementById('invoice-modal').classList.add('hidden'); }
 
     // TAMBAH
-    function openTambahMode(mode) { setTxType(mode); switchScreen('tambah'); }
+    function openTambahMode(mode) { if (ui.editingTxId) cancelEditTx(false); setTxType(mode); switchScreen('tambah'); }
     function setTxType(type) {
       ui.txType = type;
       const beliEl = document.getElementById('tx-beli');
@@ -2683,12 +2760,12 @@
       document.getElementById('cetak-tx-form').classList.toggle('hidden', type !== 'cetak');
       const btn = document.getElementById('btn-save-tx');
       if (type === 'beli') {
-        btn.textContent = 'Simpan Pembelian';
+        btn.textContent = ui.editingTxId ? 'Simpan Perubahan' : 'Simpan Pembelian';
         btn.className = 'w-full py-3.5 rounded-2xl btn-pastel-beli font-extrabold text-sm';
         btn.style.background = '';
         document.getElementById('price-label').textContent = 'Total harga dibayar';
       } else if (type === 'jual') {
-        btn.textContent = 'Simpan Penjualan';
+        btn.textContent = ui.editingTxId ? 'Simpan Perubahan' : 'Simpan Penjualan';
         btn.className = 'w-full py-3.5 rounded-2xl btn-pastel-jual font-extrabold text-sm';
         btn.style.background = '';
         document.getElementById('price-label').textContent = 'Total hasil jual';
@@ -2705,7 +2782,19 @@
       document.getElementById('qty-row').classList.toggle('hidden', kind === 'digital');
       document.getElementById('serial-row').classList.toggle('hidden', kind === 'digital');
       document.getElementById('size-section').classList.toggle('hidden', kind === 'digital');
-      if (kind === 'digital') renderPlatformChips();
+      const wEl = document.getElementById('input-weight');
+      if (kind === 'digital') {
+        renderPlatformChips();
+        if (!ui.editingTxId && wEl) {
+          wEl.value = '';
+          wEl.placeholder = '0';
+        }
+      } else {
+        if (!ui.editingTxId && wEl) {
+          wEl.placeholder = 'Contoh: 0,5';
+          if (!wEl.value || parseIndoFloat(wEl.value) <= 0) wEl.value = '1';
+        }
+      }
       updatePriceCalc();
     }
     function renderBrandChips() {
@@ -2774,8 +2863,13 @@
       const w = parseIndoFloat(document.getElementById('input-weight').value);
       const totalW = w * (ui.goldKind === 'fisik' ? ui.qty : 1);
       const totalPrice = parseRpInput(document.getElementById('input-price').value);
-      document.getElementById('modal-per-gram-text').textContent = (totalPrice > 0 && totalW > 0) ? `Modal otomatis: ${fmtRp(totalPrice / totalW)} / g` : `Estimasi: ${fmtRp(getSuggestedTotal())}`;
+      document.getElementById('modal-per-gram-text').textContent = (totalPrice > 0 && totalW > 0) ? `Modal otomatis: ${fmtRp(totalPrice / totalW)} / g` : (totalW > 0 ? `Estimasi: ${fmtRp(getSuggestedTotal())}` : 'Masukkan berat & total harga');
       document.getElementById('ref-price-note').textContent = meta.ownPrice ? `Acuan harga ${meta.name} langsung.` : 'Estimasi kasar memakai acuan Antam.';
+      const saveBtn = document.getElementById('btn-save-tx');
+      if (saveBtn && ui.txType !== 'cetak') {
+        const ready = totalW > 0 && totalPrice > 0;
+        saveBtn.classList.toggle('opacity-60', !ready);
+      }
       renderWeightChips();
     }
     function applySuggestedPrice() { const v = Math.round(getSuggestedTotal()); document.getElementById('input-price').value = v > 0 ? v.toLocaleString('id-ID') : ''; updatePriceCalc(); showToast('Estimasi harga diisi'); }
@@ -2833,7 +2927,7 @@
       const w = parseIndoFloat(document.getElementById('input-weight').value);
       const qty = ui.goldKind === 'fisik' ? ui.qty : 1;
       const totalWeight = w * qty;
-      if (totalWeight <= 0) { showToast('Masukkan berat emas yang valid'); return; }
+      if (totalWeight <= 0) { showToast('Masukkan berat emas terlebih dahulu'); document.getElementById('input-weight')?.focus(); return; }
 
       let entityId = ui.goldKind === 'fisik' ? ui.brandId : ui.platformId;
       let subName = '';
@@ -2849,31 +2943,48 @@
 
       const key = makeHoldingKey(ui.goldKind, entityId, subName);
       if (ui.txType === 'jual') {
-        const owned = computePortfolio().rows.find(r => r.key === key)?.weight || 0;
+        let owned = 0;
+        if (ui.editingTxId) {
+          const origTxs = state.transactions;
+          state.transactions = origTxs.filter(t => t.id !== ui.editingTxId);
+          owned = computePortfolio().rows.find(r => r.key === key)?.weight || 0;
+          state.transactions = origTxs;
+        } else {
+          owned = computePortfolio().rows.find(r => r.key === key)?.weight || 0;
+        }
         if (owned + 0.0001 < totalWeight) { showToast(`Stok tersedia hanya ${fmtGram(owned)}`); return; }
       }
 
       const rawPrice = parseRpInput(document.getElementById('input-price').value);
-      const totalPrice = rawPrice > 0 ? rawPrice : Math.round(getSuggestedTotal());
-
-      state.transactions.unshift({
-        id: String(Date.now()), type: ui.txType, kind: ui.goldKind, entityId, subName,
+      if (rawPrice <= 0) {
+        showToast('Masukkan total harga terlebih dahulu');
+        document.getElementById('input-price')?.focus();
+        return;
+      }
+      const totalPrice = rawPrice;
+      const txPayload = {
+        id: ui.editingTxId || String(Date.now()),
+        type: ui.txType, kind: ui.goldKind, entityId, subName,
         unitWeight: w, qty, totalWeight, totalPrice,
         date: document.getElementById('input-date').value || new Date().toISOString().slice(0, 10),
         serial: document.getElementById('input-serial').value.trim(),
         note: document.getElementById('input-note').value.trim(),
         invoiceImg: ui.pendingInvoiceData || '',
         invoiceName: ui.pendingInvoiceName || ''
-      });
+      };
+
+      const wasEditing = Boolean(ui.editingTxId);
+      if (wasEditing) {
+        const idx = state.transactions.findIndex(t => t.id === ui.editingTxId);
+        if (idx >= 0) state.transactions[idx] = txPayload;
+        else state.transactions.unshift(txPayload);
+      } else {
+        state.transactions.unshift(txPayload);
+      }
       persistState();
-      document.getElementById('input-price').value = '';
-      document.getElementById('input-serial').value = '';
-      document.getElementById('input-note').value = '';
-      clearInvoice();
-      ui.qty = 1;
-      document.getElementById('input-qty').textContent = '1';
-      showToast('Transaksi disimpan!');
-      switchScreen('beranda');
+      cancelEditTx(false);
+      showToast(wasEditing ? 'Perubahan transaksi disimpan!' : 'Transaksi disimpan!');
+      switchScreen(wasEditing ? 'riwayat' : 'beranda');
     }
 
     // RIWAYAT
@@ -2931,11 +3042,83 @@
             </div>
             <div class="text-right shrink-0">
               <p class="font-bold text-sm text-main">${fmtRp(tx.totalPrice)}</p>
-              <button onclick="confirmDeleteTx('${tx.id}')" class="text-[11px] font-semibold c-red mt-0.5">Hapus</button>
+              <div class="flex items-center justify-end gap-2.5 mt-1">
+                <button onclick="startEditTx('${tx.id}')" class="text-[11px] font-semibold c-green">Edit</button>
+                <button onclick="confirmDeleteTx('${tx.id}')" class="text-[11px] font-semibold c-red">Hapus</button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function startEditTx(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx || tx.type === 'cetak') return;
+      ui.editingTxId = tx.id;
+      setTxType(tx.type === 'jual' ? 'jual' : 'beli');
+      setGoldKind(tx.kind === 'digital' ? 'digital' : 'fisik');
+      if (tx.kind === 'digital') {
+        selectPlatform(tx.entityId || 'tring_pegadaian');
+        if (tx.subName) {
+          const p = DIGITAL_PLATFORMS.find(x => x.id === tx.entityId);
+          if (p && p.subs.includes(tx.subName)) {
+            selectSubPlatform(tx.subName);
+          } else {
+            selectSubPlatform('Lainnya');
+            const customEl = document.getElementById('input-subplatform-custom');
+            if (customEl) customEl.value = tx.subName;
+          }
+        }
+      } else {
+        selectBrand(tx.entityId || 'antam');
+      }
+      const wVal = tx.unitWeight || tx.totalWeight || 1;
+      document.getElementById('input-weight').value = String(Number(wVal.toFixed(2))).replace('.', ',');
+      ui.qty = tx.kind === 'fisik' ? (tx.qty || 1) : 1;
+      document.getElementById('input-qty').textContent = String(ui.qty);
+      document.getElementById('input-price').value = tx.totalPrice ? Math.round(tx.totalPrice).toLocaleString('id-ID') : '';
+      document.getElementById('input-date').value = tx.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('input-serial').value = tx.serial || '';
+      document.getElementById('input-note').value = tx.note || '';
+      if (tx.invoiceImg) {
+        ui.pendingInvoiceData = tx.invoiceImg;
+        ui.pendingInvoiceName = tx.invoiceName || 'invoice.jpg';
+        document.getElementById('invoice-preview-img').src = tx.invoiceImg;
+        document.getElementById('invoice-file-name').textContent = ui.pendingInvoiceName;
+        document.getElementById('invoice-preview-wrap').classList.remove('hidden');
+      } else {
+        clearInvoice();
+      }
+      const titleEl = document.getElementById('tambah-title');
+      if (titleEl) titleEl.textContent = 'Edit Transaksi';
+      document.getElementById('btn-cancel-edit')?.classList.remove('hidden');
+      document.getElementById('edit-tx-banner')?.classList.remove('hidden');
+      updatePriceCalc();
+      switchScreen('tambah');
+      const scr = document.getElementById('screen-tambah');
+      if (scr) scr.scrollTop = 0;
+    }
+
+    function cancelEditTx(goBack = true) {
+      ui.editingTxId = null;
+      document.getElementById('input-price').value = '';
+      document.getElementById('input-serial').value = '';
+      document.getElementById('input-note').value = '';
+      clearInvoice();
+      if (ui.goldKind === 'digital') {
+        const wEl = document.getElementById('input-weight');
+        if (wEl) { wEl.value = ''; wEl.placeholder = '0'; }
+      }
+      ui.qty = 1;
+      const qtyEl = document.getElementById('input-qty');
+      if (qtyEl) qtyEl.textContent = '1';
+      const titleEl = document.getElementById('tambah-title');
+      if (titleEl) titleEl.textContent = state.lang === 'en' ? 'Add Transaction' : 'Catat Transaksi';
+      document.getElementById('btn-cancel-edit')?.classList.add('hidden');
+      document.getElementById('edit-tx-banner')?.classList.add('hidden');
+      setTxType(ui.txType === 'jual' ? 'jual' : 'beli');
+      if (goBack) switchScreen('riwayat');
     }
 
     function confirmDeleteTx(id) {
@@ -3100,6 +3283,16 @@
     function renderChart() {
       const ctx = document.getElementById('goldChart');
       if (!ctx) return;
+      if (typeof Chart === 'undefined') {
+        const wrap = ctx.parentElement;
+        if (wrap && !wrap.querySelector('.chart-offline-msg')) {
+          const msg = document.createElement('p');
+          msg.className = 'chart-offline-msg text-xs text-muted text-center py-8';
+          msg.textContent = 'Grafik membutuhkan koneksi internet. Daftar harga tetap tersedia di bawah.';
+          wrap.appendChild(msg);
+        }
+        return;
+      }
       const isDark = state.theme === 'dark';
       const cAntam = isDark ? '#FFD166' : '#D97706';
       const cG24 = isDark ? '#00F5A0' : '#059669';
