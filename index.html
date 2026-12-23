@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>MyGold IDN — Catat Aset Emas</title>
+  <meta name="description" content="Catat aset emas fisik & digital, pantau harga harian Antam, Galeri24, dan UBS, hitung estimasi untung otomatis, serta kalkulator zakat emas.">
+  <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MyGold IDN">
@@ -1425,7 +1427,7 @@
         </div>
 
         <p class="text-center text-[10px] text-faint pb-2 leading-relaxed">
-          MyGold IDN v2.6 · Bukan afiliasi resmi merek mana pun.
+          MyGold IDN v2.7 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
         </p>
       </div>
     </section>
@@ -3350,6 +3352,7 @@
     // HARGA CHART
     let liveLatestPrices = null;
     let liveLatestDate = '';
+    let liveHistory = [];
 
     function fmtJt(v, decimals = 2) {
       const jt = v / 1000000;
@@ -3545,20 +3548,79 @@
         return;
       }
 
-      const offA = ui.priceMode === 'jual' ? 140000 : 0;
-      const offG = ui.priceMode === 'jual' ? 130000 : 0;
-      const offU = ui.priceMode === 'jual' ? 130000 : 0;
+      const isJual = ui.priceMode === 'jual';
+      const offA = isJual ? 140000 : 0;
+      const offG = isJual ? 130000 : 0;
+      const offU = isJual ? 130000 : 0;
       const dsMap = {
         '7H': { labels: ['15 Des','16 Des','17 Des','18 Des','19 Des','20 Des','21 Des'], antam:[2392000,2398000,2395000,2404000,2406000,2412000,2421000], g24:[2382000,2387000,2384000,2393000,2396000,2402000,2411000], ubs:[2375000,2380000,2378000,2386000,2389000,2395000,2405000] },
         '30H': { labels: ['22 Nov','27 Nov','2 Des','7 Des','12 Des','17 Des','21 Des'], antam:[2398000,2382000,2362000,2348000,2360000,2390000,2421000], g24:[2385000,2370000,2352000,2343000,2351000,2380000,2411000], ubs:[2378000,2364000,2345000,2336000,2344000,2372000,2405000] },
         '90H': { labels: ['23 Sep','8 Okt','23 Okt','7 Nov','22 Nov','7 Des','21 Des'], antam:[2310000,2335000,2360000,2385000,2398000,2348000,2421000], g24:[2298000,2322000,2348000,2374000,2385000,2343000,2411000], ubs:[2290000,2314000,2340000,2365000,2378000,2336000,2405000] },
         'YTD': { labels: ['Jan','Mar','Mei','Jul','Sep','Nov','Des'], antam:[2150000,2210000,2265000,2300000,2310000,2398000,2421000], g24:[2138000,2195000,2252000,2288000,2298000,2385000,2411000], ubs:[2130000,2188000,2245000,2280000,2290000,2378000,2405000] }
       };
-      const d = dsMap[ui.range] || dsMap['30H'];
+
+      const monthsShort = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      const fmtShortDate = (iso) => {
+        if (!iso || typeof iso !== 'string') return '';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+        return `${parseInt(parts[2], 10)} ${monthsShort[mIdx]}`;
+      };
+
+      let d = null;
+      if (Array.isArray(liveHistory) && liveHistory.length >= 2) {
+        const valid = liveHistory.filter(h => h && h.date && (h.antam_buyback || h.antam_jual));
+        let slice = valid;
+        if (ui.range === '7H') slice = valid.slice(-7);
+        else if (ui.range === '30H') slice = valid.slice(-30);
+        else if (ui.range === '90H') slice = valid.slice(-90);
+        else if (ui.range === 'YTD') {
+          const yr = (liveLatestDate || new Date().toISOString().slice(0, 10)).slice(0, 4);
+          const ytd = valid.filter(h => String(h.date).startsWith(yr));
+          slice = ytd.length >= 2 ? ytd : valid;
+        }
+        if (slice.length >= 2) {
+          if (slice.length > 12) {
+            const sampled = [];
+            for (let i = 0; i < 12; i++) {
+              const idx = Math.round(i * (slice.length - 1) / 11);
+              sampled.push(slice[idx]);
+            }
+            slice = sampled;
+          }
+          d = {
+            labels: slice.map(h => fmtShortDate(h.date)),
+            antam: slice.map(h => isJual ? (h.antam_jual || h.antam_buyback) : (h.antam_buyback || h.antam_jual)),
+            g24: slice.map(h => isJual ? (h.galeri24_jual || h.galeri24_buyback) : (h.galeri24_buyback || h.galeri24_jual)),
+            ubs: slice.map(h => isJual ? (h.ubs_jual || h.ubs_buyback) : (h.ubs_buyback || h.ubs_jual)),
+            isReal: true
+          };
+        }
+      }
+
+      if (!d) {
+        const fb = dsMap[ui.range] || dsMap['30H'];
+        d = {
+          labels: fb.labels.slice(),
+          antam: fb.antam.map(v => v + offA),
+          g24: fb.g24.map(v => v + offG),
+          ubs: fb.ubs.map(v => v + offU),
+          isReal: false
+        };
+        if (liveLatestPrices) {
+          const last = d.labels.length - 1;
+          if (liveLatestDate) d.labels[last] = fmtShortDate(liveLatestDate);
+          d.antam[last] = isJual ? liveLatestPrices.antam.jual : liveLatestPrices.antam.buyback;
+          d.g24[last] = isJual ? liveLatestPrices.galeri24.jual : liveLatestPrices.galeri24.buyback;
+          d.ubs[last] = isJual ? liveLatestPrices.ubs.jual : liveLatestPrices.ubs.buyback;
+        }
+      }
+
       const allDatasets = [
-        { key: 'antam', label: 'Antam', data: d.antam.map(v => v + offA), borderColor: cAntam, borderWidth: 2.5, tension: 0.36, fill: false, pointRadius: c => c.dataIndex === d.antam.length - 1 ? 4 : 0 },
-        { key: 'galeri24', label: 'Galeri24', data: d.g24.map(v => v + offG), borderColor: cG24, borderWidth: 2.2, tension: 0.36, fill: false, pointRadius: c => c.dataIndex === d.g24.length - 1 ? 4 : 0 },
-        { key: 'ubs', label: 'UBS', data: d.ubs.map(v => v + offU), borderColor: cUbs, borderWidth: 2, tension: 0.36, fill: false, pointRadius: c => c.dataIndex === d.ubs.length - 1 ? 4 : 0 }
+        { key: 'antam', label: 'Antam', data: d.antam, borderColor: cAntam, borderWidth: 2.5, tension: 0.36, fill: false, pointRadius: c => c.dataIndex === d.antam.length - 1 ? 4 : 0 },
+        { key: 'galeri24', label: 'Galeri24', data: d.g24, borderColor: cG24, borderWidth: 2.2, tension: 0.36, fill: false, pointRadius: c => c.dataIndex === d.g24.length - 1 ? 4 : 0 },
+        { key: 'ubs', label: 'UBS', data: d.ubs, borderColor: cUbs, borderWidth: 2, tension: 0.36, fill: false, pointRadius: c => c.dataIndex === d.ubs.length - 1 ? 4 : 0 }
       ].filter(ds => bf === 'all' || bf === ds.key);
 
       goldChartInstance = new Chart(ctx, {
@@ -3606,6 +3668,9 @@
       if (obEl && ant.jual) obEl.textContent = `Antam ${fmtRp(ant.jual)}/g`;
       // Simpan harga live untuk grafik Hari ini & kartu Harga
       liveLatestDate = data.date || '';
+      if (Array.isArray(data.history) && data.history.length > 0) {
+        liveHistory = data.history.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      }
       liveLatestPrices = {
         antam: { jual: ant.jual || 2561000, buyback: ant.buyback || Math.round((ant.jual || 2438000) * 0.9) },
         galeri24: { jual: g24.jual || 2541000, buyback: g24.buyback || Math.round((g24.jual || 2338000) * 0.93) },
@@ -3683,6 +3748,11 @@
     renderSavedAccounts();
     switchScreen(!currentEmail ? 'onboarding' : (state.seenOnboarding ? 'beranda' : 'kyc'));
     fetchLivePrices();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
