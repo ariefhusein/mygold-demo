@@ -1,0 +1,42 @@
+{
+  "id": "/mygold-demo/",
+  "name": "MyGold IDN — Catat Aset Emas",
+  "short_name": "MyGold IDN",
+  "description": "Catat aset emas fisik & digital, pantau harga harian Antam, Galeri24, dan UBS, hitung estimasi untung otomatis, serta kalkulator zakat emas.",
+  "start_url": "/mygold-demo/",
+  "scope": "/mygold-demo/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#06261E",
+  "theme_color": "#06261E",
+  "lang": "id-ID",
+  "dir": "ltr",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
