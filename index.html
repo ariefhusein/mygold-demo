@@ -70,8 +70,10 @@
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html, body {
       width: 100%;
-      height: 100%;
-      min-height: 100%;
+      height: 100vh;
+      height: 100lvh;
+      min-height: 100vh;
+      min-height: 100lvh;
       margin: 0;
       padding: 0;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -94,9 +96,13 @@
 
     .app-shell {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: 100lvh;
       margin: 0 auto;
       background: var(--bg-app);
       display: flex;
@@ -165,8 +171,7 @@
 
     .safe-top { padding-top: max(20px, calc(env(safe-area-inset-top) + 6px)); }
     .safe-bottom { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
-    #bottom-nav { padding-bottom: max(26px, calc(env(safe-area-inset-bottom) + 10px)); }
-    #bottom-nav::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 64px; background: var(--bg-card); pointer-events: none; }
+    #bottom-nav { padding-bottom: max(20px, calc(env(safe-area-inset-bottom) + 6px)); }
 
     .card {
       background: var(--bg-card);
@@ -990,7 +995,7 @@
     </section>
 
     <!-- BERANDA -->
-    <section id="screen-beranda" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-24 fade-in">
+    <section id="screen-beranda" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-6 fade-in">
       <div class="px-5 pt-2 pb-3 flex items-center justify-between">
         <div>
           <p id="greeting-text" class="text-xs text-muted font-medium">Selamat pagi,</p>
@@ -1057,7 +1062,7 @@
     </section>
 
     <!-- TAMBAH (+ Upload Foto Invoice) -->
-    <section id="screen-tambah" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-24 fade-in">
+    <section id="screen-tambah" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-6 fade-in">
       <div class="px-5 pt-2 pb-2 flex items-center justify-between gap-2">
         <h1 id="tambah-title" class="text-2xl font-extrabold text-main tracking-tight" data-i18n="add_title">Catat Transaksi</h1>
         <button id="btn-cancel-edit" onclick="cancelEditTx(true)" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-red-soft c-red">Batal Edit</button>
@@ -1222,7 +1227,7 @@
     </section>
 
     <!-- HARGA -->
-    <section id="screen-harga" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-24 fade-in">
+    <section id="screen-harga" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-6 fade-in">
       <div class="px-5 pt-2 pb-2 flex items-center justify-between gap-2">
         <h1 class="text-2xl font-extrabold text-main tracking-tight" data-i18n="price_title">Harga Emas</h1>
         <span id="home-price-status" class="text-[10px] font-semibold px-2.5 py-1 rounded-full card text-muted shrink-0">Memuat live...</span>
@@ -1317,7 +1322,7 @@
     </section>
 
     <!-- RIWAYAT -->
-    <section id="screen-riwayat" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-24 fade-in">
+    <section id="screen-riwayat" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-6 fade-in">
       <div class="px-5 pt-2 pb-3 flex items-center justify-between">
         <h1 class="text-2xl font-extrabold text-main tracking-tight" data-i18n="hist_title">Riwayat</h1>
         <span id="tx-total-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full card text-muted">0 transaksi</span>
@@ -1336,7 +1341,7 @@
     </section>
 
     <!-- PROFIL -->
-    <section id="screen-profil" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-24 fade-in">
+    <section id="screen-profil" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-6 fade-in">
       <div class="px-5 pt-2 pb-3 flex items-center justify-between">
         <h1 class="text-2xl font-extrabold text-main tracking-tight" data-i18n="prof_title">Profil</h1>
         <button onclick="switchScreen('settings')" aria-label="Pengaturan" class="w-9 h-9 rounded-full card flex items-center justify-center text-muted">
@@ -1428,7 +1433,7 @@
     </section>
 
     <!-- SETTINGS -->
-    <section id="screen-settings" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-24 fade-in">
+    <section id="screen-settings" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-6 fade-in">
       <div class="px-5 pt-2 pb-3 flex items-center gap-3">
         <button onclick="switchScreen('profil')" class="w-9 h-9 rounded-full card flex items-center justify-center text-muted">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
@@ -1478,7 +1483,7 @@
     </section>
 
     <!-- Bottom Nav -->
-    <nav id="bottom-nav" class="screen-z fixed sm:absolute bottom-0 inset-x-0 card border-x-0 border-b-0 px-2 pt-2 safe-bottom grid grid-cols-5 z-20" style="border-radius:0">
+    <nav id="bottom-nav" class="shrink-0 relative w-full card border-x-0 border-b-0 px-2 pt-2.5 grid grid-cols-5 z-20" style="border-radius:0">
       <button onclick="switchScreen('beranda')" id="nav-beranda" class="flex flex-col items-center gap-0.5 nav-active">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
         <span class="text-[10px] font-bold" data-i18n="nav_home">Beranda</span>
