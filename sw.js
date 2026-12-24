@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mygold-idn-v2.7';
+const CACHE_NAME = 'mygold-id-v2.8';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -32,8 +32,12 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Network-first for HTML navigation and live prices JSON
-  if (req.mode === 'navigate' || url.pathname.endsWith('prices.json')) {
+  // Network-first for HTML navigation, manifest, and live prices JSON
+  if (
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('prices.json') ||
+    url.pathname.endsWith('manifest.json')
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {
