@@ -1,7 +1,7 @@
 {
   "id": "/mygold-demo/",
-  "name": "MyGold IDN — Catat Aset Emas",
-  "short_name": "MyGold IDN",
+  "name": "MyGold ID — Catat Aset Emas",
+  "short_name": "MyGold ID",
   "description": "Catat aset emas fisik & digital, pantau harga harian Antam, Galeri24, dan UBS, hitung estimasi untung otomatis, serta kalkulator zakat emas.",
   "start_url": "/mygold-demo/",
   "scope": "/mygold-demo/",
