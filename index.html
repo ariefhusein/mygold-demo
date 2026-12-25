@@ -1027,16 +1027,18 @@
           <div id="portfolio-value" class="text-[31px] font-extrabold tracking-tight mt-1 relative z-10">Rp0</div>
           <p id="portfolio-split" class="text-[11px] text-white/75 mt-0.5 relative z-10">0 g fisik · 0 g digital</p>
 
-          <div class="mt-4 pt-3.5 border-t border-white/15 flex items-start justify-between gap-2 relative z-10">
-            <div class="shrink-0">
-              <p class="text-[10.5px] text-white/70" data-i18n="pf_total">Total emas</p>
-              <p id="portfolio-weight" class="text-[13px] font-bold mt-0.5 whitespace-nowrap tabular-nums">0 g</p>
+          <div class="mt-4 pt-3.5 border-t border-white/15 relative z-10">
+            <div class="flex items-start justify-between gap-2">
+              <div class="shrink-0">
+                <p class="text-[10.5px] text-white/70" data-i18n="pf_total">Total emas</p>
+                <p id="portfolio-weight" class="text-[13px] font-bold mt-0.5 whitespace-nowrap tabular-nums">0 g</p>
+              </div>
+              <div class="min-w-0 text-right">
+                <p class="text-[10.5px] text-white/70" data-i18n="pf_cost">Harga modal</p>
+                <p id="portfolio-cost" class="text-[13px] font-bold mt-0.5 whitespace-nowrap tabular-nums">Rp0</p>
+              </div>
             </div>
-            <div class="min-w-0">
-              <p class="text-[10.5px] text-white/70" data-i18n="pf_cost">Harga modal</p>
-              <p id="portfolio-cost" class="text-[13px] font-bold mt-0.5 whitespace-nowrap tabular-nums">Rp0</p>
-            </div>
-            <div class="min-w-0 text-right">
+            <div class="mt-2 flex items-center justify-between gap-2">
               <p class="text-[10.5px] text-white/70" data-i18n="pf_profit">Estimasi untung</p>
               <p id="portfolio-profit" class="text-[13px] font-bold mt-0.5 text-emerald-300 whitespace-nowrap tabular-nums">Rp0 (0%)</p>
             </div>
@@ -1423,7 +1425,7 @@
         </div>
 
         <p class="text-center text-[10px] text-faint pb-2 leading-relaxed">
-          MyGold ID v2.10 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
+          MyGold ID v2.11 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
         </p>
       </div>
     </section>
@@ -1880,7 +1882,7 @@
       window._tTimer = setTimeout(() => {
         el.classList.add('opacity-0', 'translate-y-3');
         el.classList.remove('opacity-100', 'translate-y-0');
-      }, msg === SAVE_FAILED_MSG ? 6000 : 2400);
+      }, msg.length > 60 ? 6000 : 2400);
     }
 
     function notifyCetakSoon() { showToast('Fitur Cetak Fisik segera hadir (Coming Soon PRO)'); }
@@ -2037,9 +2039,38 @@
       return `${kind}|${entityId}|${(subName || '').trim().toLowerCase()}`;
     }
 
+    // Urut tanggal. Di tanggal yang sama: beli dulu, lalu cetak, lalu jual.
+    const TX_ORDER = { beli: 0, cetak: 1, jual: 2 };
+    function sortTxByDate(txs) {
+      return [...txs].sort((a, b) => String(a.date).localeCompare(String(b.date)) ||
+        (TX_ORDER[a.type] - TX_ORDER[b.type]) || String(a.id).localeCompare(String(b.id)));
+    }
+    // Penjualan/cetak yang melebihi stok pada tanggalnya: { idTransaksi: { tx, owned, short } }
+    function findShortSales(txs) {
+      const stock = {}, short = {};
+      for (const tx of sortTxByDate(txs)) {
+        const w = tx.totalWeight || 0;
+        const key = tx.type === 'cetak' ? tx.fromKey : makeHoldingKey(tx.kind, tx.entityId, tx.subName);
+        const owned = stock[key] || 0;
+        if (tx.type === 'beli') { stock[key] = owned + w; continue; }
+        if (w > owned + 0.0001) short[tx.id] = { tx, owned, short: w - owned };
+        stock[key] = Math.max(0, owned - w);
+        if (tx.type === 'cetak') {
+          const to = makeHoldingKey('fisik', tx.toBrandId, '');
+          stock[to] = (stock[to] || 0) + w;
+        }
+      }
+      return short;
+    }
+    // Hanya kekurangan yang baru muncul atau bertambah karena perubahan ini, supaya data lama tidak ikut terkunci
+    function newShortSale(before, after) {
+      const old = findShortSales(before);
+      return Object.values(findShortSales(after)).find(s => s.short > (old[s.tx.id]?.short || 0) + 0.0001) || null;
+    }
+
     function computePortfolio() {
       const holdings = {};
-      const sorted = [...state.transactions].sort((a, b) => (a.date + a.id).localeCompare(b.date + b.id));
+      const sorted = sortTxByDate(state.transactions);
       for (const tx of sorted) {
         if (tx.type === 'cetak') {
           const src = holdings[tx.fromKey];
@@ -2181,7 +2212,7 @@
         btn.querySelector('span').className = active ? 'text-[10px] font-bold' : 'text-[10px] font-medium';
       });
       if (name === 'beranda') renderPortfolio();
-      if (name === 'tambah') { updatePriceCalc(); if (ui.txType === 'cetak') renderCetakSources(); }
+      if (name === 'tambah') { refreshTxDate(); updatePriceCalc(); if (ui.txType === 'cetak') renderCetakSources(); }
       if (name === 'tambah' && !ui.editingTxId && ui.goldKind === 'digital') { const wEl = document.getElementById('input-weight'); if (wEl && (!wEl.value || wEl.value === '1')) { wEl.value = ''; wEl.placeholder = '0'; updatePriceCalc(); } }
       if (name === 'harga') resetPriceView();
       if (name === 'riwayat') renderHistory();
@@ -3104,7 +3135,7 @@
         state.transactions.unshift({
           id: String(Date.now()), type: 'cetak', fromKey: src.key, fromName: src.meta.name,
           toBrandId: ui.cetakTargetBrand, qty, unitWeight: w, totalWeight: totalW, printingFee: fee, totalPrice: fee,
-          date: document.getElementById('cetak-date').value || new Date().toISOString().slice(0, 10),
+          date: document.getElementById('cetak-date').value || localIsoToday(),
           serial: document.getElementById('cetak-serial').value.trim()
         });
         persistState(); document.getElementById('cetak-fee').value = '';
@@ -3128,20 +3159,6 @@
         }
       }
 
-      const key = makeHoldingKey(ui.goldKind, entityId, subName);
-      if (ui.txType === 'jual') {
-        let owned = 0;
-        if (ui.editingTxId) {
-          const origTxs = state.transactions;
-          state.transactions = origTxs.filter(t => t.id !== ui.editingTxId);
-          owned = computePortfolio().rows.find(r => r.key === key)?.weight || 0;
-          state.transactions = origTxs;
-        } else {
-          owned = computePortfolio().rows.find(r => r.key === key)?.weight || 0;
-        }
-        if (owned + 0.0001 < totalWeight) { showToast(`Stok tersedia hanya ${fmtOwned(owned)}`); return; }
-      }
-
       const rawPrice = parseRpInput(document.getElementById('input-price').value);
       if (rawPrice <= 0) {
         showToast('Masukkan total harga terlebih dahulu');
@@ -3153,15 +3170,29 @@
         id: ui.editingTxId || String(Date.now()),
         type: ui.txType, kind: ui.goldKind, entityId, subName,
         unitWeight: w, qty, totalWeight, totalPrice,
-        date: document.getElementById('input-date').value || new Date().toISOString().slice(0, 10),
+        date: document.getElementById('input-date').value || localIsoToday(),
         serial: document.getElementById('input-serial').value.trim(),
         note: document.getElementById('input-note').value.trim(),
         invoiceImg: ui.pendingInvoiceData || '',
         invoiceName: ui.pendingInvoiceName || ''
       };
 
+      if (txPayload.date > localIsoToday()) {
+        showToast('Tanggal belum terjadi. Pilih hari ini atau sebelumnya.');
+        document.getElementById('input-date')?.focus();
+        return;
+      }
       const wasEditing = Boolean(ui.editingTxId);
       const txBefore = state.transactions.slice();
+      const short = newShortSale(txBefore, [...txBefore.filter(t => t.id !== txPayload.id), txPayload]);
+      if (short) {
+        const name = getEntityMeta(short.tx.kind, short.tx.entityId, short.tx.subName).name;
+        const day = fmtShortDateId(short.tx.date, true);
+        showToast(short.tx.id === txPayload.id
+          ? `Stok ${name} per ${day} hanya ${fmtOwned(short.owned)}. Cek berat atau tanggalnya.`
+          : `Tidak bisa disimpan: stok ${name} jadi kurang untuk penjualan ${fmtOwned(short.tx.totalWeight)} pada ${day}.`);
+        return;
+      }
       if (wasEditing) {
         const idx = state.transactions.findIndex(t => t.id === ui.editingTxId);
         if (idx >= 0) state.transactions[idx] = txPayload;
@@ -3266,7 +3297,7 @@
       ui.qty = tx.kind === 'fisik' ? (tx.qty || 1) : 1;
       document.getElementById('input-qty').textContent = String(ui.qty);
       document.getElementById('input-price').value = tx.totalPrice ? Math.round(tx.totalPrice).toLocaleString('id-ID') : '';
-      document.getElementById('input-date').value = tx.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('input-date').value = tx.date || localIsoToday();
       document.getElementById('input-serial').value = tx.serial || '';
       document.getElementById('input-note').value = tx.note || '';
       if (tx.invoiceImg) {
@@ -3288,8 +3319,22 @@
       if (scr) scr.scrollTop = 0;
     }
 
+    // Aplikasi yang terbuka semalaman: tanggal otomatis ikut berganti, tanggal pilihan pengguna tidak disentuh
+    function refreshTxDate() {
+      const el = document.getElementById('input-date');
+      el.max = localIsoToday();
+      if (!ui.editingTxId && el.value === ui.autoDate) resetTxDate();
+    }
+    function resetTxDate() {
+      const el = document.getElementById('input-date');
+      ui.autoDate = localIsoToday();
+      el.max = ui.autoDate;
+      el.value = ui.autoDate;
+    }
+
     function cancelEditTx(goBack = true) {
       ui.editingTxId = null;
+      resetTxDate();
       document.getElementById('input-price').value = '';
       document.getElementById('input-serial').value = '';
       document.getElementById('input-note').value = '';
@@ -3310,6 +3355,11 @@
     }
 
     function confirmDeleteTx(id) {
+      const short = newShortSale(state.transactions, state.transactions.filter(t => t.id !== id));
+      if (short) {
+        showToast(`Tidak bisa dihapus: emasnya sudah dijual ${fmtOwned(short.tx.totalWeight)} pada ${fmtShortDateId(short.tx.date, true)}. Hapus penjualan itu dulu.`);
+        return;
+      }
       openModal('Hapus transaksi?', 'Saldo portofolio akan dihitung ulang otomatis.', 'Hapus', () => {
         state.transactions = state.transactions.filter(t => t.id !== id);
         persistState(); renderHistory(); renderPortfolio(); showToast('Transaksi dihapus');
@@ -3876,11 +3926,15 @@
       if (ui.screen === 'harga') renderChart();
     }
 
-    async function fetchLivePrices() {
-      try {
-        const cached = localStorage.getItem(LIVE_CACHE_KEY);
-        if (cached) applyLivePrices(JSON.parse(cached), false);
-      } catch (e) {}
+    let lastPriceFetch = 0;
+    async function fetchLivePrices(isResume = false) {
+      if (!isResume) {
+        try {
+          const cached = localStorage.getItem(LIVE_CACHE_KEY);
+          if (cached) applyLivePrices(JSON.parse(cached), false);
+        } catch (e) {}
+      }
+      lastPriceFetch = Date.now();
       try {
         const res = await fetch(LIVE_PRICES_URL + '?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -3896,9 +3950,8 @@
     // Boot
     loadState();
     populateProvinces();
-    const today = new Date().toISOString().slice(0, 10);
-    document.getElementById('input-date').value = today;
-    document.getElementById('cetak-date').value = today;
+    document.getElementById('cetak-date').value = localIsoToday();
+    resetTxDate();
     applyTheme();
     applyLang();
     renderBrandChips();
@@ -3909,9 +3962,34 @@
     renderSavedAccounts();
     switchScreen(!currentEmail ? 'onboarding' : (state.seenOnboarding ? 'beranda' : 'kyc'));
     fetchLivePrices();
+    // Pembaruan aplikasi: versi baru dimuat saat aplikasi baru dibuka kembali, tidak pernah saat pengguna sedang mengisi formulir
+    let swReg = null, updateReady = false, resumedAt = 0;
+    function reloadIfReady() {
+      const busy = ['tambah', 'kyc', 'auth'].includes(ui.screen) ||
+        ['modal-backdrop', 'feedback-modal', 'share-modal', 'invoice-modal'].some(id => !document.getElementById(id).classList.contains('hidden'));
+      if (updateReady && !busy && Date.now() - resumedAt < 8000) location.reload();
+    }
+    function onAppResume() {
+      if (document.visibilityState !== 'visible') return;
+      resumedAt = Date.now();
+      updateGreeting();
+      if (ui.screen === 'tambah') refreshTxDate();
+      if (Date.now() - lastPriceFetch > 60000) fetchLivePrices(true);
+      reloadIfReady();
+      if (swReg) swReg.update().catch(() => {});
+    }
+    document.addEventListener('visibilitychange', onAppResume);
+    window.addEventListener('pageshow', e => { if (e.persisted) onAppResume(); });
+
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController) return;
+        updateReady = true;
+        reloadIfReady();
+      });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then(reg => { swReg = reg; }).catch(() => {});
       });
     }
   </script>
