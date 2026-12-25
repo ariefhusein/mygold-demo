@@ -1360,7 +1360,6 @@
             </button>
             <div class="min-w-0">
               <p id="profile-name-card" class="font-bold text-base text-main truncate">Arief</p>
-              <p id="profile-userid-card" class="text-xs text-muted truncate">@arief.gold · Jawa Barat</p>
             </div>
           </div>
           <button onclick="openKycScreen(true)" class="text-xs font-bold c-gold bg-gold-soft border border-theme px-3 py-1.5 rounded-xl shrink-0" data-i18n="btn_edit_target">Edit Profil</button>
@@ -1427,7 +1426,7 @@
         </div>
 
         <p class="text-center text-[10px] text-faint pb-2 leading-relaxed">
-          MyGold ID v2.8 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
+          MyGold ID v2.9 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
         </p>
       </div>
     </section>
@@ -2162,7 +2161,6 @@
       document.getElementById('greeting-text').textContent = g;
       document.getElementById('user-name-display').textContent = state.userName || 'Arief';
       document.getElementById('profile-name-card').textContent = state.userName || 'Arief';
-      document.getElementById('profile-userid-card').textContent = `@${state.userId || 'arief.gold'} · ${state.location || 'Indonesia'}${state.job ? ' · ' + state.job : ''}`;
       renderUserAvatar();
       const knob = document.getElementById('privacy-knob');
       const sw = document.getElementById('privacy-switch');
