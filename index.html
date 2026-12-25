@@ -1230,7 +1230,7 @@
     <section id="screen-harga" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-6 fade-in">
       <div class="px-5 pt-2 pb-2 flex items-center justify-between gap-2">
         <h1 class="text-2xl font-extrabold text-main tracking-tight" data-i18n="price_title">Harga Emas</h1>
-        <span id="home-price-status" class="text-[10px] font-semibold px-2.5 py-1 rounded-full card text-muted shrink-0">Memuat live...</span>
+        <span id="home-price-status" class="text-[10px] font-semibold px-2.5 py-1 rounded-full card text-muted shrink-0">Memuat harga...</span>
       </div>
 
       <div class="px-5 space-y-3.5">
@@ -1240,7 +1240,7 @@
         </div>
 
         <div class="grid grid-cols-5 p-1 rounded-xl card gap-0.5">
-          <button onclick="setRange('TODAY')" id="rg-TODAY" class="py-1.5 rounded-lg text-[11px] font-semibold text-muted transition whitespace-nowrap">Hari ini</button>
+          <button onclick="setRange('TODAY')" id="rg-TODAY" class="py-1.5 rounded-lg text-[11px] font-semibold text-muted transition whitespace-nowrap">Terbaru</button>
           <button onclick="setRange('7H')" id="rg-7H" class="py-1.5 rounded-lg text-xs font-semibold text-muted transition">7H</button>
           <button onclick="setRange('30H')" id="rg-30H" class="py-1.5 rounded-lg text-xs font-bold btn-primary transition">30H</button>
           <button onclick="setRange('90H')" id="rg-90H" class="py-1.5 rounded-lg text-xs font-semibold text-muted transition">90H</button>
@@ -1427,7 +1427,7 @@
         </div>
 
         <p class="text-center text-[10px] text-faint pb-2 leading-relaxed">
-          MyGold ID v2.7 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
+          MyGold ID v2.12 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
         </p>
       </div>
     </section>
@@ -1624,12 +1624,12 @@
         <textarea id="feedback-text" rows="4" placeholder="Tulis ide fitur atau masukan kamu di sini..." class="w-full p-3 rounded-2xl subtle-bg border border-theme text-sm text-main focus:outline-none resize-none"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="closeFeedbackModal()" class="flex-1 py-2.5 rounded-xl subtle-bg text-xs font-bold text-muted">Batal</button>
-          <button type="button" onclick="submitFeedback()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-extrabold">Kirim Masukan</button>
+          <button type="button" id="feedback-send" onclick="submitFeedback()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-extrabold">Kirim Masukan</button>
         </div>
       </div>
     </div>
 
-    <div id="toast" class="pointer-events-none opacity-0 translate-y-3 transition-all duration-200 absolute bottom-24 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap z-50 text-xs font-bold" style="background: var(--text-main); color: var(--bg-app);"></div>
+    <div id="toast" role="status" class="pointer-events-none opacity-0 translate-y-3 transition-all duration-200 absolute bottom-24 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-full shadow-xl z-50 text-xs font-bold" style="width:max-content; max-width:calc(100% - 32px); text-align:center; background: var(--text-main); color: var(--bg-app);"></div>
   </div>
 
   <script>
@@ -1853,14 +1853,17 @@
       } catch (e) {}
       currentEmail = '';
     }
+    const SAVE_FAILED_MSG = 'BELUM tersimpan: memori browser penuh. Hapus foto struk, lalu coba lagi.';
     function persistState() {
-      if (!currentEmail) return;
+      if (!currentEmail) return true;
       try {
         localStorage.setItem(accountStateKey(currentEmail), JSON.stringify(state));
+        return true;
       } catch (e) {
         if (typeof showToast === 'function') {
-          showToast('Penyimpanan browser penuh! Hapus foto struk lama agar data tetap tersimpan.');
+          showToast(SAVE_FAILED_MSG);
         }
+        return false;
       }
     }
 
@@ -1868,7 +1871,9 @@
       const r = Math.round(n);
       return (r < 0 ? '-Rp' : 'Rp') + Math.abs(r).toLocaleString('id-ID');
     }
-    function fmtGram(n) { return Number(n.toFixed(2)).toString().replace('.', ',') + ' g'; }
+    function fmtGram(n, dec = 2) { return Number(n.toFixed(dec)).toString().replace('.', ',') + ' g'; }
+    // Berat yang dimiliki pengguna: sampai 4 desimal, karena emas digital sering dibeli per 0,0xxx gram
+    function fmtOwned(n) { return fmtGram(n, 4); }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1879,7 +1884,7 @@
       window._tTimer = setTimeout(() => {
         el.classList.add('opacity-0', 'translate-y-3');
         el.classList.remove('opacity-100', 'translate-y-0');
-      }, 2400);
+      }, msg === SAVE_FAILED_MSG ? 6000 : 2400);
     }
 
     function notifyCetakSoon() { showToast('Fitur Cetak Fisik segera hadir (Coming Soon PRO)'); }
@@ -1887,7 +1892,13 @@
       showToast('Fitur Back Up & Restore segera hadir (Coming Soon PRO)');
     }
 
-    const FEEDBACK_ENDPOINT = '';
+    // Google Form penampung masukan (jawaban otomatis masuk ke Google Sheets).
+    // Jangan hapus pertanyaan di form: nomor entry di bawah menunjuk ke pertanyaan itu.
+    const FEEDBACK_FORM = {
+      action: 'https://docs.google.com/forms/d/e/1FAIpQLSd40LMfk50vnhPCU1toj0nDTWB57mAm4bU1djK6g4xbqAlDDg/formResponse',
+      category: 'entry.433843952',
+      message: 'entry.1803215661'
+    };
     const PLAY_STORE_URL = '';
     const APP_STORE_URL = '';
     let feedbackCategory = 'Usul Fitur';
@@ -1923,26 +1934,24 @@
         ta?.focus();
         return;
       }
-      const entry = {
-        date: new Date().toISOString(),
-        category: feedbackCategory,
-        message: msg,
-        user: state.userId || 'guest'
-      };
-      if (!Array.isArray(state.feedbacks)) state.feedbacks = [];
-      state.feedbacks.unshift(entry);
-      persistState();
-      if (FEEDBACK_ENDPOINT) {
-        try {
-          await fetch(FEEDBACK_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(entry)
-          });
-        } catch (e) {}
+      if (!FEEDBACK_FORM.action) {
+        showToast('Formulir masukan belum aktif. Pesanmu belum terkirim.');
+        return;
       }
-      closeFeedbackModal();
-      showToast('Terima kasih! Masukan kamu sudah diterima.');
+      const btn = document.getElementById('feedback-send');
+      if (btn) { btn.disabled = true; btn.textContent = 'Mengirim...'; }
+      try {
+        const body = new URLSearchParams();
+        body.append(FEEDBACK_FORM.category, feedbackCategory);
+        body.append(FEEDBACK_FORM.message, msg);
+        await fetch(FEEDBACK_FORM.action, { method: 'POST', mode: 'no-cors', body });
+        closeFeedbackModal();
+        showToast('Terima kasih! Masukan kamu sudah dikirim.');
+      } catch (e) {
+        showToast('Belum terkirim. Cek koneksi internet, lalu coba lagi.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Kirim Masukan'; }
+      }
     }
 
     function openRateApp() {
@@ -2110,8 +2119,9 @@
       const file = event.target.files?.[0];
       if (!file) return;
       const saveAvatar = (dataUrl) => {
+        const prevAvatar = state.avatarImg;
         state.avatarImg = dataUrl;
-        persistState();
+        if (!persistState()) { state.avatarImg = prevAvatar; return; }
         renderUserAvatar();
         showToast('Foto profil diperbarui!');
       };
@@ -2418,6 +2428,7 @@
 
       if (!ui.kycMonths) { showToast('Pilih jangka waktu dulu ya'); return; }
 
+      const stateBefore = { ...state };
       state.userName = nameVal;
       state.userId = userIdVal;
       state.province = prov;
@@ -2429,7 +2440,7 @@
       const purpose = ui.kycPurpose === 'Lainnya' ? customPurpose : ui.kycPurpose;
       state.goal = { targetGram: targetRaw, purpose, months: ui.kycMonths };
       state.seenOnboarding = true;
-      persistState();
+      if (!persistState()) { state = stateBefore; return; }
       updateGreeting();
       renderPortfolio();
       showToast('Profil & target berhasil disimpan');
@@ -2449,10 +2460,10 @@
     function renderPortfolio() {
       const pf = computePortfolio();
       document.getElementById('portfolio-value').textContent = state.hideBalance ? 'Rp •••••••' : fmtRp(pf.totalNow);
-      document.getElementById('portfolio-weight').textContent = state.hideBalance ? '•• g' : fmtGram(pf.totalWeight);
+      document.getElementById('portfolio-weight').textContent = state.hideBalance ? '•• g' : fmtOwned(pf.totalWeight);
       const costEl = document.getElementById('portfolio-cost');
       if (costEl) costEl.textContent = state.hideBalance ? 'Rp ••••••' : fmtRp(pf.totalCost);
-      document.getElementById('portfolio-split').textContent = state.hideBalance ? '•• g fisik · •• g digital' : `${fmtGram(pf.fisikWeight)} fisik · ${fmtGram(pf.digitalWeight)} digital`;
+      document.getElementById('portfolio-split').textContent = state.hideBalance ? '•• g fisik · •• g digital' : `${fmtOwned(pf.fisikWeight)} fisik · ${fmtOwned(pf.digitalWeight)} digital`;
       const profitEl = document.getElementById('portfolio-profit');
       if (state.hideBalance) {
         profitEl.textContent = '••••••';
@@ -2497,7 +2508,7 @@
               <div class="h-full rounded-full transition-all duration-300" style="width:${pct.toFixed(1)}%; background: var(--accent-gold); box-shadow: var(--glow-gold);"></div>
             </div>
             <div class="mt-1.5 flex items-center justify-between text-[11px]">
-              <span class="font-semibold text-muted">${state.hideBalance ? `•• dari ${fmtGram(target)}` : `${fmtGram(pf.totalWeight)} dari ${fmtGram(target)} (${pct.toFixed(0)}%)`}</span>
+              <span class="font-semibold text-muted">${state.hideBalance ? `•• dari ${fmtGram(target)}` : `${fmtOwned(pf.totalWeight)} dari ${fmtGram(target)} (${pct.toFixed(0)}%)`}</span>
               <span class="text-faint">± ${fmtGram(pace)}/bln</span>
             </div>
           </div>
@@ -2541,7 +2552,7 @@
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
                   <span class="text-[10px] font-bold text-muted leading-none">${centerTitle}</span>
-                  <span class="text-[12px] font-extrabold text-main mt-1 leading-none">${state.hideBalance ? '•• g' : fmtGram(totalFiltWeight)}</span>
+                  <span class="text-[12px] font-extrabold text-main mt-1 leading-none">${state.hideBalance ? '•• g' : fmtOwned(totalFiltWeight)}</span>
                 </div>
               </div>
               <div class="flex-1 min-w-0 space-y-2.5">
@@ -2551,7 +2562,7 @@
                       <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.r.meta.color}"></span>
                       <div class="min-w-0 leading-tight">
                         <p class="text-xs font-bold text-main truncate">${s.r.meta.name}</p>
-                        <p class="text-[10px] text-muted">${state.hideBalance ? '•• g' : fmtGram(s.r.weight)}</p>
+                        <p class="text-[10px] text-muted">${state.hideBalance ? '•• g' : fmtOwned(s.r.weight)}</p>
                       </div>
                     </div>
                     <span class="text-xs font-extrabold text-main shrink-0">${s.pctShare.toFixed(1).replace('.', ',')}%</span>
@@ -2583,7 +2594,7 @@
                           <p class="font-bold text-sm text-main truncate">${r.meta.name}</p>
                           <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${r.kind === 'fisik' ? 'bg-gold-soft c-gold' : 'subtle-bg text-muted'}">${r.kind === 'fisik' ? 'Fisik' : 'Digital'}</span>
                         </div>
-                        <p class="text-[11px] text-muted">${state.hideBalance ? '•• g' : fmtGram(r.weight)}${r.meta.ownPrice ? '' : ' · Acuan Antam'}</p>
+                        <p class="text-[11px] text-muted">${state.hideBalance ? '•• g' : fmtOwned(r.weight)}${r.meta.ownPrice ? '' : ' · Acuan Antam'}</p>
                       </div>
                     </div>
                     <div class="text-right shrink-0">
@@ -2626,8 +2637,8 @@
       pctEl.textContent = `${sign}${pf.pct.toFixed(1).replace('.', ',')}%`;
       pctEl.style.color = pf.profit < 0 ? '#E11D48' : '#059669';
       document.getElementById('share-value-line').textContent = ui.shareShowNominal
-        ? `${fmtRp(pf.totalNow)} · ${fmtGram(pf.totalWeight)}`
-        : `${fmtGram(pf.totalWeight)} emas terkumpul`;
+        ? `${fmtRp(pf.totalNow)} · ${fmtOwned(pf.totalWeight)}`
+        : `${fmtOwned(pf.totalWeight)} emas terkumpul`;
       document.getElementById('share-goal-label').textContent = `${state.goal.purpose} · ${fmtGram(target)}`;
       document.getElementById('share-goal-pct').textContent = `${gPct.toFixed(0)}%`;
       document.getElementById('share-goal-bar').style.width = `${gPct.toFixed(1)}%`;
@@ -2675,8 +2686,8 @@
         const sign = pf.profit > 0 ? '+' : '';
         const pctStr = `${sign}${pf.pct.toFixed(1).replace('.', ',')}%`;
         const valLine = ui.shareShowNominal
-          ? `${fmtRp(pf.totalNow)} · ${fmtGram(pf.totalWeight)}`
-          : `${fmtGram(pf.totalWeight)} emas terkumpul`;
+          ? `${fmtRp(pf.totalNow)} · ${fmtOwned(pf.totalWeight)}`
+          : `${fmtOwned(pf.totalWeight)} emas terkumpul`;
         const handle = '@' + (state.userId || 'arief.gold');
         const loc = `Lokasi: ${state.location || 'Indonesia'}`;
 
@@ -3014,7 +3025,8 @@
     function formatIndoWeightInput(el) {
       let v = el.value.replace(/\./g, ',').replace(/[^0-9,]/g, '');
       const parts = v.split(',');
-      if (parts.length > 2) v = parts[0] + ',' + parts.slice(1).join('');
+      // Maksimal 4 angka di belakang koma
+      if (parts.length > 1) v = parts[0] + ',' + parts.slice(1).join('').slice(0, 4);
       el.value = v;
     }
     function parseRpInput(val) {
@@ -3063,7 +3075,7 @@
       wrap.innerHTML = digi.map(d => `
         <button onclick="selectCetakSource('${d.key}')" class="w-full p-3 rounded-xl border text-left flex items-center justify-between transition ${d.key === ui.cetakSourceKey ? 'btn-primary border-transparent' : 'card text-main'}">
           <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-lg text-[10px] font-bold text-white flex items-center justify-center" style="background:${d.meta.color}">${d.meta.short}</span><div><p class="text-xs font-bold">${d.meta.name}</p><p class="text-[10px] opacity-75">Avg ${fmtRp(d.avgBuy)}/g</p></div></div>
-          <span class="text-xs font-bold">${fmtGram(d.weight)}</span>
+          <span class="text-xs font-bold">${fmtOwned(d.weight)}</span>
         </button>
       `).join('');
     }
@@ -3092,7 +3104,7 @@
         const w = parseIndoFloat(document.getElementById('cetak-weight').value);
         const qty = Math.max(1, parseInt(document.getElementById('cetak-qty').value, 10) || 1);
         const totalW = w * qty;
-        if (totalW <= 0 || totalW > src.weight + 0.0001) { showToast(`Saldo ${src.meta.name} hanya ${fmtGram(src.weight)}`); return; }
+        if (totalW <= 0 || totalW > src.weight + 0.0001) { showToast(`Saldo ${src.meta.name} hanya ${fmtOwned(src.weight)}`); return; }
         const fee = Math.max(0, parseRpInput(document.getElementById('cetak-fee').value));
         state.transactions.unshift({
           id: String(Date.now()), type: 'cetak', fromKey: src.key, fromName: src.meta.name,
@@ -3101,7 +3113,7 @@
           serial: document.getElementById('cetak-serial').value.trim()
         });
         persistState(); document.getElementById('cetak-fee').value = '';
-        showToast(`Konversi cetak ${fmtGram(totalW)} disimpan`); switchScreen('beranda'); return;
+        showToast(`Konversi cetak ${fmtOwned(totalW)} disimpan`); switchScreen('beranda'); return;
       }
 
       const w = parseIndoFloat(document.getElementById('input-weight').value);
@@ -3132,7 +3144,7 @@
         } else {
           owned = computePortfolio().rows.find(r => r.key === key)?.weight || 0;
         }
-        if (owned + 0.0001 < totalWeight) { showToast(`Stok tersedia hanya ${fmtGram(owned)}`); return; }
+        if (owned + 0.0001 < totalWeight) { showToast(`Stok tersedia hanya ${fmtOwned(owned)}`); return; }
       }
 
       const rawPrice = parseRpInput(document.getElementById('input-price').value);
@@ -3154,6 +3166,7 @@
       };
 
       const wasEditing = Boolean(ui.editingTxId);
+      const txBefore = state.transactions.slice();
       if (wasEditing) {
         const idx = state.transactions.findIndex(t => t.id === ui.editingTxId);
         if (idx >= 0) state.transactions[idx] = txPayload;
@@ -3161,7 +3174,7 @@
       } else {
         state.transactions.unshift(txPayload);
       }
-      persistState();
+      if (!persistState()) { state.transactions = txBefore; return; }
       cancelEditTx(false);
       showToast(wasEditing ? 'Perubahan transaksi disimpan!' : 'Transaksi disimpan!');
       switchScreen(wasEditing ? 'riwayat' : 'beranda');
@@ -3193,7 +3206,7 @@
                 <div class="w-9 h-9 rounded-xl btn-gold text-[10px] font-bold flex items-center justify-center shrink-0">CF</div>
                 <div class="min-w-0">
                   <p class="font-bold text-sm text-main">${tx.fromName} → ${tgt.name}</p>
-                  <p class="text-[11px] text-muted">${tx.date} · ${fmtGram(tx.totalWeight)} (${tx.qty} keping)</p>
+                  <p class="text-[11px] text-muted">${tx.date} · ${fmtOwned(tx.totalWeight)} (${tx.qty} keping)</p>
                 </div>
               </div>
               <div class="text-right shrink-0">
@@ -3213,7 +3226,7 @@
               <div class="w-9 h-9 rounded-xl text-white text-[10px] font-bold flex items-center justify-center shrink-0" style="background:${meta.color}">${meta.short}</div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-bold text-sm text-main">${meta.name} · ${fmtGram(tx.totalWeight)}</span>
+                  <span class="font-bold text-sm text-main">${meta.name} · ${fmtOwned(tx.totalWeight)}</span>
                   <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${isBuy ? 'bg-green-soft c-green' : 'bg-red-soft c-red'}">${isBuy ? 'Beli' : 'Jual'}</span>
                 </div>
                 <p class="text-[11px] text-muted mt-0.5">${tx.date} · ${fmtRp(perG)}/g</p>
@@ -3254,7 +3267,7 @@
         selectBrand(tx.entityId || 'antam');
       }
       const wVal = tx.unitWeight || tx.totalWeight || 1;
-      document.getElementById('input-weight').value = String(Number(wVal.toFixed(2))).replace('.', ',');
+      document.getElementById('input-weight').value = String(Number(wVal.toPrecision(12))).replace('.', ',');
       ui.qty = tx.kind === 'fisik' ? (tx.qty || 1) : 1;
       document.getElementById('input-qty').textContent = String(ui.qty);
       document.getElementById('input-price').value = tx.totalPrice ? Math.round(tx.totalPrice).toLocaleString('id-ID') : '';
@@ -3314,11 +3327,11 @@
       const summary = document.getElementById('zakat-summary');
       const amtEl = document.getElementById('zakat-amount');
       if (pf.totalWeight >= 85) {
-        summary.textContent = `Total emas (${fmtGram(pf.totalWeight)}) sudah mencapai nishab 85 gram.`;
+        summary.textContent = `Total emas (${fmtOwned(pf.totalWeight)}) sudah mencapai nishab 85 gram.`;
         amtEl.textContent = fmtRp(pf.totalNow * 0.025);
         amtEl.className = 'font-bold c-green';
       } else {
-        summary.textContent = `Saat ini ${fmtGram(pf.totalWeight)}. Kurang ${fmtGram(85 - pf.totalWeight)} lagi menuju nishab 85 g.`;
+        summary.textContent = `Saat ini ${fmtOwned(pf.totalWeight)}. Kurang ${fmtGram(85 - pf.totalWeight)} lagi menuju nishab 85 g.`;
         amtEl.textContent = 'Rp0 (belum nishab)';
         amtEl.className = 'font-bold text-muted';
       }
@@ -3404,13 +3417,14 @@
       ];
       items.forEach(it => {
         const pEl = document.getElementById(`card-${it.id}-price`);
-        if (pEl) pEl.textContent = fmtRp(it.price) + ' / g';
+        if (pEl) pEl.textContent = fmtRp(it.price) + ' / g' + (it.meta && it.meta.est && ui.priceMode === 'buyback' ? ' (perkiraan)' : '');
 
         const spEl = document.getElementById(`card-${it.id}-spread`);
         if (spEl && it.meta && it.meta.jual && it.meta.buyback) {
           const sp = Math.max(0, it.meta.jual - it.meta.buyback);
           const pct = (sp / it.meta.jual) * 100;
-          spEl.textContent = `Spread ${fmtRp(sp)} (${pct.toFixed(1).replace('.', ',')}%)`;
+          spEl.textContent = `Spread ${it.meta.est ? '± ' : ''}${fmtRp(sp)} (${pct.toFixed(1).replace('.', ',')}%)` +
+            (it.meta.date && it.meta.date !== liveLatestDate ? ` · per ${fmtShortDateId(it.meta.date, false)}` : '');
         }
 
         const rpEl = document.getElementById(`card-${it.id}-chg-rp`);
@@ -3536,7 +3550,12 @@
         const gb = h.galeri24_buyback || r1k(gj * g24BbRatio);
         const uj = h.ubs_jual || r1k(aj * ubsJualRatio);
         const ub = h.ubs_buyback || r1k(uj * ubsBbRatio);
-        return { date: h.date, aj, ab, gj, gb, uj, ub };
+        return {
+          date: h.date, aj, ab, gj, gb, uj, ub,
+          est: isJual
+            ? { antam: !h.antam_jual, galeri24: !h.galeri24_jual, ubs: !h.ubs_jual }
+            : { antam: !h.antam_buyback, galeri24: !h.galeri24_buyback, ubs: !h.ubs_buyback }
+        };
       };
 
       if (Array.isArray(liveHistory) && liveHistory.length >= 2) {
@@ -3588,7 +3607,8 @@
             antam: rows.map(r => isJual ? r.aj : r.ab),
             g24: rows.map(r => isJual ? r.gj : r.gb),
             ubs: rows.map(r => isJual ? r.uj : r.ub),
-            isReal: true
+            isReal: true,
+            hasEst: rows.some(r => (ui.brandFilter === 'all' ? ['antam', 'galeri24', 'ubs'] : [ui.brandFilter]).some(k => r.est[k]))
           };
         }
       }
@@ -3643,7 +3663,7 @@
       if (goldChartInstance) goldChartInstance.destroy();
 
       if (ui.range === 'TODAY') {
-        if (periodEl) periodEl.textContent = liveLatestDate ? `Harga hari ini · ${fmtShortDateId(liveLatestDate, true)}` : 'Harga hari ini';
+        if (periodEl) periodEl.textContent = liveLatestDate ? `Harga per ${fmtShortDateId(liveLatestDate, true)}` : 'Harga terbaru';
         const cur = getCurrentBrandPrices();
         const items = [
           { key: 'antam', label: 'Antam', value: cur.antam, color: cAntam },
@@ -3711,7 +3731,7 @@
 
       const isJual = ui.priceMode === 'jual';
       const d = buildChartSeries(ui.range, isJual);
-      if (periodEl) periodEl.textContent = d.periodLabel;
+      if (periodEl) periodEl.textContent = d.periodLabel + (d.hasEst ? ' · sebagian perkiraan' : '');
 
       const allDatasets = [
         { key: 'antam', label: 'Antam', data: d.antam, borderColor: cAntam, borderWidth: 2.5, tension: 0.32, fill: false, pointRadius: c => c.dataIndex === d.antam.length - 1 ? 4 : 0 },
@@ -3752,6 +3772,14 @@
       el.className = n >= 0 ? 'text-[11px] c-green font-semibold' : 'text-[11px] c-red font-semibold';
     }
 
+    function localIsoToday() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function priceAgeDays(iso) {
+      return Math.round((new Date(localIsoToday() + 'T00:00:00') - new Date(iso + 'T00:00:00')) / 86400000);
+    }
+
     function applyLivePrices(data, isLive) {
       if (!data || !data.latest) return;
       const lat = data.latest;
@@ -3789,18 +3817,24 @@
         antam: {
           jual: antJVal,
           buyback: ant.buyback || Math.round(antJVal * 0.9),
+          est: !ant.buyback,
+          date: ant.date || data.date || '',
           change_rp: (ant.change_rp !== undefined && ant.change_rp !== null) ? ant.change_rp : dAnt.rp,
           change_pct: (ant.change_pct !== undefined && ant.change_pct !== null) ? ant.change_pct : dAnt.pct
         },
         galeri24: {
           jual: g24JVal,
           buyback: g24.buyback || Math.round(g24JVal * 0.93),
+          est: !g24.buyback,
+          date: g24.date || data.date || '',
           change_rp: (g24.change_rp !== undefined && g24.change_rp !== null) ? g24.change_rp : dG24.rp,
           change_pct: (g24.change_pct !== undefined && g24.change_pct !== null) ? g24.change_pct : dG24.pct
         },
         ubs: {
           jual: ubsJVal,
           buyback: ubs.buyback || Math.round(ubsJVal * 0.93),
+          est: !ubs.buyback,
+          date: ubs.date || data.date || '',
           change_rp: (ubs.change_rp !== undefined && ubs.change_rp !== null) ? ubs.change_rp : dUbs.rp,
           change_pct: (ubs.change_pct !== undefined && ubs.change_pct !== null) ? ubs.change_pct : dUbs.pct
         }
@@ -3808,18 +3842,22 @@
       updateBrandCardPrices();
       const noteEl = document.getElementById('price-source-note');
       if (noteEl) {
-        noteEl.innerHTML = isLive
-          ? '<strong>Data harga harian otomatis.</strong> Merek di luar Antam, Galeri24, dan UBS memakai estimasi acuan Antam.'
-          : '<strong>Data harga tersimpan (offline).</strong> Akan diperbarui otomatis saat koneksi tersedia.';
+        const age = data.date ? priceAgeDays(data.date) : 0;
+        const estNames = [['Antam', ant], ['Galeri24', g24], ['UBS', ubs]].filter(x => !x[1].buyback).map(x => x[0]);
+        noteEl.innerHTML = `<strong>Harga per ${fmtShortDateId(data.date, true)}.</strong> ` +
+          (age >= 1 ? 'Ini harga terakhir yang tersedia. ' : '') +
+          (estNames.length ? `Buyback ${estNames.join(' dan ')} masih perkiraan. ` : '') +
+          'Merek lain memakai estimasi acuan Antam.';
       }
 
-      // Update status badge
+      // Label tanggal harga: selalu menyebut tanggal datanya, kuning bila sudah lewat 2 hari
       const st = document.getElementById('home-price-status');
       if (st) {
-        st.textContent = (isLive ? 'Live · ' : 'Cache · ') + (data.date || 'terbaru');
-        st.className = isLive
-          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-soft c-green border border-theme'
-          : 'text-[10px] font-semibold px-2 py-0.5 rounded-full card text-muted';
+        const old = data.date && priceAgeDays(data.date) >= 2;
+        st.textContent = (isLive ? 'Harga per ' : 'Offline · per ') + fmtShortDateId(data.date, true);
+        st.className = old || !isLive
+          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-soft c-gold border border-theme'
+          : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-soft c-green border border-theme';
       }
 
       // Sync PHYSICAL_BRANDS & DIGITAL_PLATFORMS (aturan Acuan Antam)
@@ -3859,7 +3897,7 @@
         applyLivePrices(data, true);
       } catch (e) {
         const st = document.getElementById('home-price-status');
-        if (st && st.textContent.includes('Memuat')) st.textContent = 'Offline · Data lokal';
+        if (st && st.textContent.includes('Memuat')) st.textContent = 'Harga terbaru belum termuat';
       }
     }
 
