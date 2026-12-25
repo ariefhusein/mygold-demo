@@ -1,9 +1,12 @@
-const CACHE_NAME = 'mygold-id-v2.13';
+const CACHE_NAME = 'mygold-id-v2.14';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './privacy.html',
+  './vendor/tailwind.css',
+  './vendor/chart-4.4.1.min.js',
+  './vendor/inter-latin.woff2',
   './icon-180.png',
   './icon-192.png',
   './icon-512.png',
