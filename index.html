@@ -1626,6 +1626,7 @@
           <button type="button" id="fb-cat-lain" onclick="setFeedbackCat('Lainnya')" class="py-1.5 rounded-xl text-[11px] font-semibold subtle-bg text-muted border border-theme">Lainnya</button>
         </div>
         <textarea id="feedback-text" rows="4" placeholder="Tulis ide fitur atau masukan kamu di sini..." class="w-full p-3 rounded-2xl subtle-bg border border-theme text-sm text-main focus:outline-none resize-none"></textarea>
+        <input id="feedback-model" type="text" maxlength="60" placeholder="Tipe HP, contoh: iPhone 15 atau Galaxy A54" aria-label="Tipe HP" class="w-full p-3 rounded-2xl subtle-bg border border-theme text-sm text-main focus:outline-none">
         <p id="feedback-sender" class="text-[11px] text-muted" style="overflow-wrap:anywhere"></p>
         <div class="flex gap-2">
           <button type="button" onclick="closeFeedbackModal()" class="flex-1 py-2.5 rounded-xl subtle-bg text-xs font-bold text-muted">Batal</button>
@@ -1904,8 +1905,42 @@
       category: 'entry.433843952',
       message: 'entry.1803215661',
       name: 'entry.476899800',
-      email: 'entry.1626555238'
+      email: 'entry.1626555238',
+      location: '',
+      brand: '',
+      model: '',
+      system: '',
+      version: ''
     };
+    const DEVICE_MODEL_KEY = 'mygold_device_model';
+
+    // Merek, tipe, dan sistem HP. Browser iPhone tidak memberi tahu tipenya, jadi pengguna bisa mengisinya sendiri.
+    async function detectDevice() {
+      const ua = navigator.userAgent;
+      const size = `layar ${screen.width}×${screen.height}`;
+      const mode = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'terpasang' : 'browser';
+      const isIpad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (/iPhone|iPod/.test(ua) || isIpad) {
+        const ios = (ua.match(/OS (\d+[_\d]*)/) || [])[1];
+        return { brand: 'Apple', model: isIpad ? 'iPad' : 'iPhone', system: [ios ? 'iOS ' + ios.replace(/_/g, '.') : 'iOS', size, mode].join(' · ') };
+      }
+      if (/Android/.test(ua)) {
+        let model = ((ua.match(/Android [\d.]+; ([^;)]+)/) || [])[1] || '').replace(/ Build.*/, '').trim();
+        let release = (ua.match(/Android ([\d.]+)/) || [])[1] || '';
+        try {
+          const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']);
+          model = hints.model || model;
+          release = (hints.platformVersion || release).replace(/(\.0)+$/, '');
+        } catch (e) {}
+        if (model === 'K') model = '';
+        const brands = [[/^(SM-|Galaxy|SAMSUNG)/i, 'Samsung'], [/^(CPH|OPPO|PH[A-Z]\d)/i, 'OPPO'], [/^RMX|realme/i, 'realme'], [/^(vivo|V\d{4}|I\d{4})/i, 'vivo'],
+          [/^(Redmi|POCO|Mi |Xiaomi|M\d{4}|2\d{3,})/i, 'Xiaomi'], [/^Pixel/i, 'Google'], [/^(Infinix)/i, 'Infinix'], [/^TECNO/i, 'TECNO'], [/^itel/i, 'itel'],
+          [/^(ASUS|ZenFone)/i, 'ASUS'], [/^(HUAWEI|[A-Z]{3}-(L|A)[A-Z]?\d)/, 'HUAWEI']];
+        const brand = (brands.find(([re]) => re.test(model)) || [])[1] || 'Android';
+        return { brand, model, system: [('Android ' + release).trim(), size, mode].join(' · ') };
+      }
+      return { brand: 'Komputer', model: '', system: [navigator.platform || '', size, mode].filter(Boolean).join(' · ') };
+    }
     const PLAY_STORE_URL = '';
     const APP_STORE_URL = '';
     let feedbackCategory = 'Usul Fitur';
@@ -1927,7 +1962,12 @@
       const ta = document.getElementById('feedback-text');
       if (ta) ta.value = '';
       const sender = document.getElementById('feedback-sender');
-      if (sender) sender.textContent = 'Dikirim sebagai ' + [state.userName, currentEmail].filter(Boolean).join(' · ');
+      if (sender) sender.textContent = 'Ikut terkirim: ' + [state.userName, currentEmail, state.location, 'info HP'].filter(Boolean).join(' · ');
+      const modelEl = document.getElementById('feedback-model');
+      let savedModel = '';
+      try { savedModel = localStorage.getItem(DEVICE_MODEL_KEY) || ''; } catch (e) {}
+      if (modelEl) modelEl.value = savedModel;
+      if (!savedModel) detectDevice().then(d => { if (modelEl && !modelEl.value && d.brand !== 'Apple') modelEl.value = d.model; });
       document.getElementById('feedback-modal')?.classList.remove('hidden');
     }
 
@@ -1953,8 +1993,21 @@
         const body = new URLSearchParams();
         body.append(FEEDBACK_FORM.category, feedbackCategory);
         body.append(FEEDBACK_FORM.message, msg);
-        body.append(FEEDBACK_FORM.name, state.userName || '');
-        body.append(FEEDBACK_FORM.email, currentEmail || '');
+        const device = await detectDevice();
+        const typedModel = (document.getElementById('feedback-model')?.value || '').trim();
+        try { localStorage.setItem(DEVICE_MODEL_KEY, typedModel); } catch (e) {}
+        const sender = {
+          name: state.userName,
+          email: currentEmail,
+          location: state.location,
+          brand: device.brand,
+          model: typedModel || device.model,
+          system: device.system,
+          version: (document.body.textContent.match(/MyGold ID (v[\d.]+)/) || [])[1]
+        };
+        Object.entries(sender).forEach(([key, value]) => {
+          if (FEEDBACK_FORM[key]) body.append(FEEDBACK_FORM[key], value || '');
+        });
         await fetch(FEEDBACK_FORM.action, { method: 'POST', mode: 'no-cors', body });
         closeFeedbackModal();
         showToast('Terima kasih! Masukan kamu sudah dikirim.');
