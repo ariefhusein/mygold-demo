@@ -1431,7 +1431,7 @@
         </div>
 
         <p class="text-center text-[10px] text-faint pb-2 leading-relaxed">
-          MyGold ID v2.11 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
+          MyGold ID v2.12 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
         </p>
       </div>
     </section>
@@ -1626,6 +1626,7 @@
           <button type="button" id="fb-cat-lain" onclick="setFeedbackCat('Lainnya')" class="py-1.5 rounded-xl text-[11px] font-semibold subtle-bg text-muted border border-theme">Lainnya</button>
         </div>
         <textarea id="feedback-text" rows="4" placeholder="Tulis ide fitur atau masukan kamu di sini..." class="w-full p-3 rounded-2xl subtle-bg border border-theme text-sm text-main focus:outline-none resize-none"></textarea>
+        <p id="feedback-sender" class="text-[11px] text-muted" style="overflow-wrap:anywhere"></p>
         <div class="flex gap-2">
           <button type="button" onclick="closeFeedbackModal()" class="flex-1 py-2.5 rounded-xl subtle-bg text-xs font-bold text-muted">Batal</button>
           <button type="button" id="feedback-send" onclick="submitFeedback()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-extrabold">Kirim Masukan</button>
@@ -1901,7 +1902,9 @@
     const FEEDBACK_FORM = {
       action: 'https://docs.google.com/forms/d/e/1FAIpQLSd40LMfk50vnhPCU1toj0nDTWB57mAm4bU1djK6g4xbqAlDDg/formResponse',
       category: 'entry.433843952',
-      message: 'entry.1803215661'
+      message: 'entry.1803215661',
+      name: 'entry.476899800',
+      email: 'entry.1626555238'
     };
     const PLAY_STORE_URL = '';
     const APP_STORE_URL = '';
@@ -1923,6 +1926,8 @@
       setFeedbackCat('Usul Fitur');
       const ta = document.getElementById('feedback-text');
       if (ta) ta.value = '';
+      const sender = document.getElementById('feedback-sender');
+      if (sender) sender.textContent = 'Dikirim sebagai ' + [state.userName, currentEmail].filter(Boolean).join(' · ');
       document.getElementById('feedback-modal')?.classList.remove('hidden');
     }
 
@@ -1948,6 +1953,8 @@
         const body = new URLSearchParams();
         body.append(FEEDBACK_FORM.category, feedbackCategory);
         body.append(FEEDBACK_FORM.message, msg);
+        body.append(FEEDBACK_FORM.name, state.userName || '');
+        body.append(FEEDBACK_FORM.email, currentEmail || '');
         await fetch(FEEDBACK_FORM.action, { method: 'POST', mode: 'no-cors', body });
         closeFeedbackModal();
         showToast('Terima kasih! Masukan kamu sudah dikirim.');
