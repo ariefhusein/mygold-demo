@@ -1255,8 +1255,8 @@
       </div>
 
       <div class="px-5 space-y-3.5">
-        <div class="grid grid-cols-2 p-1 rounded-xl card">
-          <button onclick="setPriceMode('jual')" id="pm-jual" class="py-2 rounded-lg text-sm font-bold btn-pastel-beli transition" data-i18n="pm_sell">Harga jual</button>
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-gold-soft border border-theme">
+          <button onclick="setPriceMode('jual')" id="pm-jual" class="py-2 rounded-lg text-sm font-bold seg-active transition" data-i18n="pm_sell">Harga jual</button>
           <button onclick="setPriceMode('buyback')" id="pm-buyback" class="py-2 rounded-lg text-sm font-semibold text-muted transition" data-i18n="pm_buyback">Harga buyback</button>
         </div>
 
@@ -3651,9 +3651,8 @@
 
     function setPriceMode(mode) {
       ui.priceMode = mode;
-      // Warna ikut tombol Beli/Jual: membeli emas memakai harga jual, menjual memakai buyback
-      document.getElementById('pm-buyback').className = mode === 'buyback' ? 'py-2 rounded-lg text-sm font-bold btn-pastel-jual transition' : 'py-2 rounded-lg text-sm font-semibold text-muted transition';
-      document.getElementById('pm-jual').className = mode === 'jual' ? 'py-2 rounded-lg text-sm font-bold btn-pastel-beli transition' : 'py-2 rounded-lg text-sm font-semibold text-muted transition';
+      document.getElementById('pm-buyback').className = mode === 'buyback' ? 'py-2 rounded-lg text-sm font-bold seg-active transition' : 'py-2 rounded-lg text-sm font-semibold text-muted transition';
+      document.getElementById('pm-jual').className = mode === 'jual' ? 'py-2 rounded-lg text-sm font-bold seg-active transition' : 'py-2 rounded-lg text-sm font-semibold text-muted transition';
       updateBrandCardPrices();
       renderChart();
     }
