@@ -184,6 +184,7 @@
     .text-muted { color: var(--text-muted); }
     .text-faint { color: var(--text-faint); }
     .border-theme { border-color: var(--border); }
+    .divide-theme > * { border-color: var(--border) !important; }
 
     .c-green { color: var(--accent-green); }
     .bg-green-soft { background: var(--accent-green-soft); }
@@ -644,6 +645,7 @@
       position: relative;
       background: #070B14 !important;
       color: #F8FAFC !important;
+      overflow-x: hidden;
       overflow-y: auto;
     }
     .auth-card {
@@ -1028,7 +1030,7 @@
         <div class="hero-card rounded-3xl p-5 text-white" style="padding-bottom:16px">
           <div class="flex items-center justify-between relative z-10">
             <span class="text-xs font-medium text-white/80" data-i18n="pf_label">Nilai portofolio emas</span>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15 text-white" data-i18n="pf_basis">Basis buyback</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15 text-white" id="portfolio-basis">Basis buyback</span>
           </div>
           <div id="portfolio-value" class="font-extrabold tracking-tight whitespace-nowrap relative z-10" style="font-size:31px; line-height:42px">Rp0</div>
           <p id="portfolio-split" class="text-[11px] text-white/75 relative z-10">0 g fisik · 0 g digital</p>
@@ -1467,7 +1469,7 @@
         <div class="card rounded-2xl p-4 flex items-center justify-between">
           <div>
             <p class="text-sm font-bold text-main">Sembunyikan Saldo</p>
-            <p class="text-xs text-muted">Samarkan nominal Rupiah di Beranda</p>
+            <p class="text-xs text-muted">Samarkan nominal di Beranda, Riwayat, dan Profil</p>
           </div>
           <button onclick="togglePrivacy()" id="privacy-switch" class="w-11 h-6 rounded-full subtle-bg border border-theme relative transition">
             <span id="privacy-knob" class="w-4 h-4 rounded-full bg-white shadow absolute top-0.5 left-0.5 transition"></span>
@@ -1860,6 +1862,7 @@
       currentEmail = '';
     }
     const SAVE_FAILED_MSG = 'BELUM tersimpan: memori browser penuh. Hapus foto struk, lalu coba lagi.';
+    const PHOTO_FAILED_MSG = 'Foto tidak bisa dibuka. Coba foto lain (JPG atau PNG).';
     function persistState() {
       if (!currentEmail) return true;
       try {
@@ -1873,6 +1876,10 @@
       }
     }
 
+    // Teks ketikan pengguna harus lewat sini sebelum masuk innerHTML
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    }
     function fmtRp(n) {
       const r = Math.round(n);
       return (r < 0 ? '-Rp' : 'Rp') + Math.abs(r).toLocaleString('id-ID');
@@ -2089,6 +2096,7 @@
         enBtn.className = state.lang === 'en' ? 'py-2 rounded-lg text-xs font-bold seg-active transition' : 'py-2 rounded-lg text-xs font-semibold text-muted transition';
       }
       updateGreeting();
+      updateBasisBadge();
     }
     function setLang(l) { state.lang = l; persistState(); applyLang(); showToast(l === 'en' ? 'Language set to English' : 'Bahasa diubah ke Indonesia'); }
 
@@ -2176,7 +2184,7 @@
       const rows = [];
       let totalWeight = 0, fisikWeight = 0, digitalWeight = 0, totalCost = 0, totalNow = 0;
       for (const h of Object.values(holdings)) {
-        if (h.weight > 0.0001) {
+        if (h.weight > 0.00005) {
           const nowVal = h.weight * h.meta.buyback;
           const avgBuy = h.cost / h.weight;
           const profit = nowVal - h.cost;
@@ -2236,10 +2244,10 @@
             cx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
             saveAvatar(c.toDataURL('image/jpeg', 0.82));
           } catch (e) {
-            saveAvatar(reader.result);
+            showToast(PHOTO_FAILED_MSG);
           }
         };
-        img.onerror = () => saveAvatar(reader.result);
+        img.onerror = () => showToast(PHOTO_FAILED_MSG);
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
@@ -2315,7 +2323,15 @@
       showAuthError('');
       if (!box.classList.contains('hidden')) document.getElementById('auth-gmail-input').focus();
     }
+    // Isian yang belum disimpan (termasuk foto struk) tidak boleh terbawa ke akun lain
+    function clearTxForm() {
+      cancelEditTx(false);
+      document.getElementById('input-subplatform-custom').value = '';
+      document.getElementById('input-weight').value = ui.goldKind === 'fisik' ? '1' : '';
+    }
+    function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email); }
     function finishLogin(email, isNew) {
+      clearTxForm();
       currentEmail = email;
       try { localStorage.setItem(ACTIVE_EMAIL_KEY, email); } catch (e) {}
       loadStateForEmail(email);
@@ -2344,6 +2360,7 @@
       }
       let isNew = false;
       if (!accs[email]) {
+        if (!isValidEmail(email)) { showAuthError('Alamat email belum lengkap. Contoh: nama@gmail.com'); return; }
         isNew = true;
         const rawName = email.split('@')[0].replace(/[._-]+/g, ' ');
         const niceName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
@@ -2367,6 +2384,7 @@
           showAuthError('Email ini sudah terdaftar. Silakan masuk atau gunakan email berbeda.');
           return;
         }
+        if (!isValidEmail(email)) { showAuthError('Alamat email belum lengkap. Contoh: nama@email.com'); return; }
         const finalName = name || (email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1));
         accs[email] = { email, name: finalName, provider: 'email', passHash: simpleHash(pass) };
         saveAccounts(accs);
@@ -2400,12 +2418,12 @@
       if (!accs.length) { wrap.classList.add('hidden'); return; }
       wrap.classList.remove('hidden');
       list.innerHTML = accs.map(a => `
-        <button type="button" onclick="quickSwitchAccount('${a.email}')" class="w-full auth-acc-chip rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-left">
+        <button type="button" data-email="${esc(a.email)}" onclick="quickSwitchAccount(this.dataset.email)" class="w-full auth-acc-chip rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-left">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-xl ob-vault-badge font-extrabold text-xs flex items-center justify-center shrink-0">${(a.name || 'U')[0].toUpperCase()}</div>
+            <div class="w-8 h-8 rounded-xl ob-vault-badge font-extrabold text-xs flex items-center justify-center shrink-0">${esc((a.name || 'U')[0].toUpperCase())}</div>
             <div class="min-w-0">
-              <p class="text-xs font-bold text-white truncate">${a.name || 'Pengguna'}</p>
-              <p class="text-[10.5px] truncate" style="color:#94A3B8">${a.email}</p>
+              <p class="text-xs font-bold text-white truncate">${esc(a.name || 'Pengguna')}</p>
+              <p class="text-[10.5px] truncate" style="color:#94A3B8">${esc(a.email)}</p>
             </div>
           </div>
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:rgba(0,245,160,0.14); color:#00F5A0">${a.provider === 'gmail' ? 'Gmail' : 'Email'}</span>
@@ -2413,6 +2431,7 @@
       `).join('');
     }
     function logoutAccount() {
+      clearTxForm();
       currentEmail = '';
       try { localStorage.removeItem(ACTIVE_EMAIL_KEY); } catch (e) {}
       renderSavedAccounts();
@@ -2486,7 +2505,7 @@
       const customPurpose = document.getElementById('kyc-purpose-custom').value.trim();
       const purpose = ui.kycPurpose === 'Lainnya' ? (customPurpose || 'Tujuan Pribadi') : ui.kycPurpose;
       const perMonth = target / ui.kycMonths;
-      document.getElementById('kyc-summary-text').innerHTML = `Target <strong>${fmtGram(target)}</strong> · <strong>${purpose}</strong> (${ui.kycMonths} bln) — sekitar <strong>${fmtGram(perMonth)} / bln</strong> (± ${fmtRp(perMonth * 2561000)}).`;
+      document.getElementById('kyc-summary-text').innerHTML = `Target <strong>${fmtGram(target)}</strong> · <strong>${esc(purpose)}</strong> (${ui.kycMonths} bln) — sekitar <strong>${fmtGram(perMonth)} / bln</strong> (± ${fmtRp(perMonth * getEntityMeta('fisik', 'antam').buy)}).`;
       renderKycChips();
     }
 
@@ -2549,7 +2568,17 @@
       renderPortfolio();
     }
 
+    // Beranda: beri tahu bila nilai dihitung dari harga lama atau harga belum termuat
+    function updateBasisBadge() {
+      const el = document.getElementById('portfolio-basis');
+      const old = liveLatestPrices && liveLatestDate && priceAgeDays(liveLatestDate) >= 2;
+      if (!liveLatestPrices) el.textContent = 'Harga belum termuat';
+      else if (old) el.textContent = `Harga per ${fmtShortDateId(liveLatestDate, false)}`;
+      else el.textContent = (I18N[state.lang] || I18N.id).pf_basis;
+    }
+
     function renderPortfolio() {
+      updateBasisBadge();
       const pf = computePortfolio();
       document.getElementById('portfolio-value').textContent = state.hideBalance ? 'Rp •••••••' : fmtRp(pf.totalNow);
       document.getElementById('portfolio-weight').textContent = state.hideBalance ? '•• g' : fmtOwned(pf.totalWeight);
@@ -2584,7 +2613,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-green-soft c-green">Target Tercapai!</span>
-              <p class="text-sm font-extrabold text-main mt-1">${fmtGram(target)} · ${state.goal.purpose}</p>
+              <p class="text-sm font-extrabold text-main mt-1">${fmtGram(target)} · ${esc(state.goal.purpose)}</p>
             </div>
             <div class="flex gap-1.5 shrink-0">
               <button onclick="openShareModal()" class="px-2.5 py-1.5 rounded-xl bg-green-soft c-green text-[11px] font-bold">Share</button>
@@ -2596,7 +2625,7 @@
         goalCard.innerHTML = `
           <div onclick="openKycScreen(true)" class="cursor-pointer">
             <div class="flex items-center justify-between mb-1.5">
-              <p class="text-xs font-bold text-main truncate">Target ${fmtGram(target)} · ${state.goal.purpose}</p>
+              <p class="text-xs font-bold text-main truncate">Target ${fmtGram(target)} · ${esc(state.goal.purpose)}</p>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-soft c-gold shrink-0">${state.goal.months} bln</span>
             </div>
             <div class="w-full h-2 subtle-bg rounded-full overflow-hidden">
@@ -2656,7 +2685,7 @@
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.r.meta.color}"></span>
                       <div class="min-w-0 leading-tight">
-                        <p class="text-xs font-bold text-main truncate">${s.r.meta.name}</p>
+                        <p class="text-xs font-bold text-main truncate">${esc(s.r.meta.name)}</p>
                         <p class="text-[10px] text-muted">${state.hideBalance ? '•• g' : fmtOwned(s.r.weight)}</p>
                       </div>
                     </div>
@@ -2683,10 +2712,10 @@
                 <div class="p-3.5 space-y-2">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      <div class="w-9 h-9 rounded-xl text-white text-[11px] font-bold flex items-center justify-center shrink-0" style="background:${r.meta.color}">${r.meta.short}</div>
+                      <div class="w-9 h-9 rounded-xl text-white text-[11px] font-bold flex items-center justify-center shrink-0" style="background:${r.meta.color}">${esc(r.meta.short)}</div>
                       <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
-                          <p class="font-bold text-sm text-main truncate">${r.meta.name}</p>
+                          <p class="font-bold text-sm text-main truncate">${esc(r.meta.name)}</p>
                           <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${r.kind === 'fisik' ? 'bg-gold-soft c-gold' : 'subtle-bg text-muted'}">${r.kind === 'fisik' ? 'Fisik' : 'Digital'}</span>
                         </div>
                         <p class="text-[11px] text-muted">${state.hideBalance ? '•• g' : fmtOwned(r.weight)}${r.meta.ownPrice ? '' : ' · Acuan Antam'}</p>
@@ -3002,10 +3031,10 @@
             cx.drawImage(img, 0, 0, w, h);
             finishInvoice(c.toDataURL('image/jpeg', 0.72));
           } catch (e) {
-            finishInvoice(reader.result);
+            showToast(PHOTO_FAILED_MSG);
           }
         };
-        img.onerror = () => finishInvoice(reader.result);
+        img.onerror = () => showToast(PHOTO_FAILED_MSG);
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
@@ -3150,7 +3179,7 @@
       const w = parseIndoFloat(document.getElementById('input-weight').value);
       const totalW = w * (ui.goldKind === 'fisik' ? ui.qty : 1);
       const totalPrice = parseRpInput(document.getElementById('input-price').value);
-      document.getElementById('modal-per-gram-text').textContent = (totalPrice > 0 && totalW > 0) ? `Modal otomatis: ${fmtRp(totalPrice / totalW)} / g` : (totalW > 0 ? `Estimasi: ${fmtRp(getSuggestedTotal())}` : 'Masukkan berat & total harga');
+      document.getElementById('modal-per-gram-text').textContent = (totalPrice > 0 && totalW > 0) ? `Modal otomatis: ${fmtRp(totalPrice / totalW)} / g` : (totalW > 0 && liveLatestPrices ? `Estimasi: ${fmtRp(getSuggestedTotal())}` : 'Masukkan berat & total harga');
       document.getElementById('ref-price-note').textContent = meta.ownPrice ? `Acuan harga ${meta.name} langsung.` : 'Estimasi kasar memakai acuan Antam.';
       const saveBtn = document.getElementById('btn-save-tx');
       if (saveBtn && ui.txType !== 'cetak') {
@@ -3159,7 +3188,10 @@
       }
       renderWeightChips();
     }
-    function applySuggestedPrice() { const v = Math.round(getSuggestedTotal()); document.getElementById('input-price').value = v > 0 ? v.toLocaleString('id-ID') : ''; updatePriceCalc(); showToast('Estimasi harga diisi'); }
+    function applySuggestedPrice() {
+      if (!liveLatestPrices) { showToast('Harga terbaru belum termuat. Isi total harga sesuai struk.'); return; }
+      const v = Math.round(getSuggestedTotal()); document.getElementById('input-price').value = v > 0 ? v.toLocaleString('id-ID') : ''; updatePriceCalc(); showToast('Estimasi harga diisi');
+    }
 
     // CETAK
     function renderCetakSources() {
@@ -3168,8 +3200,8 @@
       if (digi.length === 0) { ui.cetakSourceKey = ''; wrap.innerHTML = `<div class="card rounded-2xl p-4 text-center text-xs text-muted" style="border-style:dashed">Belum ada saldo <strong>Emas Digital</strong> untuk dicetak.</div>`; return; }
       if (!digi.some(d => d.key === ui.cetakSourceKey)) ui.cetakSourceKey = digi[0].key;
       wrap.innerHTML = digi.map(d => `
-        <button onclick="selectCetakSource('${d.key}')" class="w-full p-3 rounded-xl border text-left flex items-center justify-between transition ${d.key === ui.cetakSourceKey ? 'btn-primary border-transparent' : 'card text-main'}">
-          <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-lg text-[10px] font-bold text-white flex items-center justify-center" style="background:${d.meta.color}">${d.meta.short}</span><div><p class="text-xs font-bold">${d.meta.name}</p><p class="text-[10px] opacity-75">Avg ${fmtRp(d.avgBuy)}/g</p></div></div>
+        <button data-key="${esc(d.key)}" onclick="selectCetakSource(this.dataset.key)" class="w-full p-3 rounded-xl border text-left flex items-center justify-between transition ${d.key === ui.cetakSourceKey ? 'btn-primary border-transparent' : 'card text-main'}">
+          <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-lg text-[10px] font-bold text-white flex items-center justify-center" style="background:${d.meta.color}">${esc(d.meta.short)}</span><div><p class="text-xs font-bold">${esc(d.meta.name)}</p><p class="text-[10px] opacity-75">Avg ${fmtRp(d.avgBuy)}/g</p></div></div>
           <span class="text-xs font-bold">${fmtOwned(d.weight)}</span>
         </button>
       `).join('');
@@ -3285,13 +3317,14 @@
     }
 
     function renderHistory() {
-      const list = state.transactions.filter(t => ui.historyFilter === 'all' || t.type === ui.historyFilter);
+      const list = sortTxByDate(state.transactions).reverse().filter(t => ui.historyFilter === 'all' || t.type === ui.historyFilter);
       document.getElementById('tx-total-badge').textContent = `${state.transactions.length} transaksi`;
       const container = document.getElementById('history-list');
       if (list.length === 0) {
         container.innerHTML = `<div class="card rounded-2xl p-6 text-center mt-2" style="border-style:dashed"><p class="font-bold text-sm text-main">Belum ada riwayat</p><p class="text-xs text-muted mt-1">Transaksi yang kamu simpan akan muncul di sini.</p></div>`;
         return;
       }
+      const hidden = state.hideBalance;
       container.innerHTML = list.map(tx => {
         if (tx.type === 'cetak') {
           const tgt = getEntityMeta('fisik', tx.toBrandId, '');
@@ -3300,12 +3333,12 @@
               <div class="flex items-start gap-3 min-w-0">
                 <div class="w-9 h-9 rounded-xl btn-gold text-[10px] font-bold flex items-center justify-center shrink-0">CF</div>
                 <div class="min-w-0">
-                  <p class="font-bold text-sm text-main">${tx.fromName} → ${tgt.name}</p>
-                  <p class="text-[11px] text-muted">${tx.date} · ${fmtOwned(tx.totalWeight)} (${tx.qty} keping)</p>
+                  <p class="font-bold text-sm text-main">${esc(tx.fromName)} → ${tgt.name}</p>
+                  <p class="text-[11px] text-muted">${tx.date} · ${hidden ? '•• g' : fmtOwned(tx.totalWeight)} (${tx.qty} keping)</p>
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <p class="font-bold text-sm text-main">${fmtRp(tx.printingFee || 0)}</p>
+                <p class="font-bold text-sm text-main">${hidden ? '••••' : fmtRp(tx.printingFee || 0)}</p>
                 <button onclick="confirmDeleteTx('${tx.id}')" class="text-[11px] font-semibold c-red mt-0.5">Hapus</button>
               </div>
             </div>
@@ -3318,18 +3351,18 @@
         return `
           <div class="card rounded-2xl p-3.5 flex items-start justify-between gap-2">
             <div class="flex items-start gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-xl text-white text-[10px] font-bold flex items-center justify-center shrink-0" style="background:${meta.color}">${meta.short}</div>
+              <div class="w-9 h-9 rounded-xl text-white text-[10px] font-bold flex items-center justify-center shrink-0" style="background:${meta.color}">${esc(meta.short)}</div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-bold text-sm text-main">${meta.name} · ${fmtOwned(tx.totalWeight)}</span>
+                  <span class="font-bold text-sm text-main">${esc(meta.name)} · ${hidden ? '•• g' : fmtOwned(tx.totalWeight)}</span>
                   <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${isBuy ? 'bg-green-soft c-green' : 'bg-red-soft c-red'}">${isBuy ? 'Beli' : 'Jual'}</span>
                 </div>
-                <p class="text-[11px] text-muted mt-0.5">${tx.date} · ${fmtRp(perG)}/g</p>
+                <p class="text-[11px] text-muted mt-0.5">${tx.date} · ${hidden ? '••••' : fmtRp(perG)}/g</p>
                 ${invBtn}
               </div>
             </div>
             <div class="text-right shrink-0">
-              <p class="font-bold text-sm text-main">${fmtRp(tx.totalPrice)}</p>
+              <p class="font-bold text-sm text-main">${hidden ? '••••' : fmtRp(tx.totalPrice)}</p>
               <div class="flex items-center justify-end gap-2.5 mt-1">
                 <button onclick="startEditTx('${tx.id}')" class="text-[11px] font-semibold c-green">Edit</button>
                 <button onclick="confirmDeleteTx('${tx.id}')" class="text-[11px] font-semibold c-red">Hapus</button>
@@ -3440,6 +3473,12 @@
       const pf = computePortfolio();
       const summary = document.getElementById('zakat-summary');
       const amtEl = document.getElementById('zakat-amount');
+      if (state.hideBalance) {
+        summary.textContent = 'Saldo sedang disembunyikan. Ketuk ikon mata di Beranda untuk menampilkannya.';
+        amtEl.textContent = 'Rp ••••••';
+        amtEl.className = 'font-bold text-muted';
+        return;
+      }
       if (pf.totalWeight >= 85) {
         summary.textContent = `Total emas (${fmtOwned(pf.totalWeight)}) sudah mencapai nishab 85 gram.`;
         amtEl.textContent = fmtRp(pf.totalNow * 0.025);
@@ -3531,7 +3570,7 @@
       ];
       items.forEach(it => {
         const pEl = document.getElementById(`card-${it.id}-price`);
-        if (pEl) pEl.textContent = fmtRp(it.price) + ' / g' + (it.meta && it.meta.est && ui.priceMode === 'buyback' ? ' (perkiraan)' : '');
+        if (pEl) pEl.textContent = !liveLatestPrices ? 'Harga belum termuat' : fmtRp(it.price) + ' / g' + (it.meta && it.meta.est && ui.priceMode === 'buyback' ? ' (perkiraan)' : '');
 
         const spEl = document.getElementById(`card-${it.id}-spread`);
         if (spEl && it.meta && it.meta.jual && it.meta.buyback) {

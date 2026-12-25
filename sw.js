@@ -37,16 +37,18 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('index.html')
   ) {
     // 'no-cache' = selalu tanya server, supaya versi baru muncul tanpa menunggu cache 10 menit
+    // Alamat harga memakai ?t=... yang selalu berubah; simpan satu salinan saja
+    const key = url.pathname.endsWith('prices.json') ? url.origin + url.pathname : req;
     event.respondWith(
       fetch(new Request(req, { cache: 'no-cache' }))
         .then((res) => {
           if (res && res.ok) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put(key, clone));
           }
           return res;
         })
-        .catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
+        .catch(() => caches.match(key).then((c) => c || caches.match('./index.html')))
     );
     return;
   }
