@@ -208,6 +208,12 @@
     }
     body.dark .btn-gold { color: #1A1200; font-weight: 800; }
 
+    .hero-island {
+      padding: 6px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
     .hero-card {
       background: var(--hero-bg);
       box-shadow: var(--hero-shadow);
@@ -1019,24 +1025,27 @@
       </div>
 
       <div class="px-5 space-y-3.5">
-        <div class="hero-card rounded-3xl p-5 text-white" style="padding-top:15px; padding-bottom:15px">
-          <div class="flex items-center justify-between gap-2 relative z-10">
-            <p class="text-[11px] text-white/80 min-w-0"><span data-i18n="pf_label">Nilai portofolio emas</span> · <span data-i18n="pf_basis">Basis buyback</span></p>
-            <p class="text-[11px] text-white/80 shrink-0" data-i18n="pf_total">Total emas</p>
+        <div class="hero-card rounded-3xl p-5 text-white" style="padding-bottom:16px">
+          <div class="flex items-center justify-between relative z-10">
+            <span class="text-xs font-medium text-white/80" data-i18n="pf_label">Nilai portofolio emas</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15 text-white" data-i18n="pf_basis">Basis buyback</span>
           </div>
-          <div class="flex items-end justify-between gap-2 relative z-10">
-            <div id="portfolio-value" class="font-extrabold tracking-tight whitespace-nowrap" style="font-size:29px; line-height:38px">Rp0</div>
-            <p id="portfolio-weight" class="font-bold whitespace-nowrap tabular-nums shrink-0" style="font-size:15px; line-height:32px">0 g</p>
-          </div>
+          <div id="portfolio-value" class="font-extrabold tracking-tight whitespace-nowrap relative z-10" style="font-size:31px; line-height:42px">Rp0</div>
           <p id="portfolio-split" class="text-[11px] text-white/75 relative z-10">0 g fisik · 0 g digital</p>
 
-          <div class="border-t border-white/15 relative z-10" style="margin-top:10px; padding-top:10px">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] text-white/80" data-i18n="pf_cost">Harga modal</p>
-              <p id="portfolio-cost" class="text-[13px] font-bold whitespace-nowrap tabular-nums">Rp0</p>
+          <div class="border-t border-white/15 relative z-10" style="margin-top:12px; padding-top:12px">
+            <div class="flex gap-2">
+              <div class="hero-island flex-1 min-w-0">
+                <p class="text-[10.5px] text-white/80" data-i18n="pf_total">Total emas</p>
+                <p id="portfolio-weight" class="text-[13px] font-bold whitespace-nowrap tabular-nums">0 g</p>
+              </div>
+              <div class="hero-island flex-1 min-w-0 text-right">
+                <p class="text-[10.5px] text-white/80" data-i18n="pf_cost">Harga modal</p>
+                <p id="portfolio-cost" class="text-[13px] font-bold whitespace-nowrap tabular-nums">Rp0</p>
+              </div>
             </div>
-            <div class="mt-1 flex items-center justify-between gap-2">
-              <p class="text-[11px] text-white/80" data-i18n="pf_profit">Estimasi untung</p>
+            <div class="hero-island mt-2 flex items-center justify-between gap-2">
+              <p class="text-[10.5px] text-white/80" data-i18n="pf_profit">Estimasi untung</p>
               <p id="portfolio-profit" class="text-[13px] font-bold text-emerald-300 whitespace-nowrap tabular-nums">Rp0 (0%)</p>
             </div>
           </div>
@@ -2484,10 +2493,9 @@
       const pf = computePortfolio();
       document.getElementById('portfolio-value').textContent = state.hideBalance ? 'Rp •••••••' : fmtRp(pf.totalNow);
       document.getElementById('portfolio-weight').textContent = state.hideBalance ? '•• g' : fmtOwned(pf.totalWeight);
-      // Nilai miliaran atau berat 4 desimal: angka besar dikecilkan supaya tetap muat sebaris
+      // Nilai miliaran: angka besar dikecilkan supaya tetap muat sebaris
       const valueEl = document.getElementById('portfolio-value');
-      const headLen = valueEl.textContent.length + document.getElementById('portfolio-weight').textContent.length;
-      valueEl.style.fontSize = headLen > 25 ? '20px' : headLen > 20 ? '24px' : '29px';
+      valueEl.style.fontSize = valueEl.textContent.length > 13 ? '26px' : '31px';
       const costEl = document.getElementById('portfolio-cost');
       if (costEl) costEl.textContent = state.hideBalance ? 'Rp ••••••' : fmtRp(pf.totalCost);
       document.getElementById('portfolio-split').textContent = state.hideBalance ? '•• g fisik · •• g digital' : `${fmtOwned(pf.fisikWeight)} fisik · ${fmtOwned(pf.digitalWeight)} digital`;
