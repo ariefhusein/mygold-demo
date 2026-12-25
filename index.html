@@ -1316,7 +1316,7 @@
         </div>
 
         <div id="price-source-note" class="px-3.5 py-2.5 rounded-xl card text-[11px] leading-snug text-muted">
-          <strong>Data harga harian.</strong> Merek di luar Antam, Galeri24, dan UBS memakai estimasi acuan Antam.
+          <strong>Data harga harian.</strong> Antam, Galeri24, dan UBS memakai harga mereknya masing-masing. Hanya merek yang belum punya data harga, seperti Lotus Archi dan King Halim, yang diperkirakan dari harga Antam.
         </div>
       </div>
     </section>
@@ -3852,7 +3852,7 @@
         noteEl.innerHTML = `<strong>Harga per ${fmtShortDateId(data.date, true)}.</strong> ` +
           (age >= 1 ? 'Ini harga terakhir yang tersedia. ' : '') +
           (estNames.length ? `Buyback ${estNames.join(' dan ')} masih perkiraan. ` : '') +
-          'Merek lain memakai estimasi acuan Antam.';
+          'Antam, Galeri24, dan UBS memakai harga mereknya masing-masing. Hanya merek yang belum punya data harga, seperti Lotus Archi dan King Halim, yang diperkirakan dari harga Antam.';
       }
 
       // Label tanggal harga: selalu menyebut tanggal datanya, kuning bila sudah lewat 2 hari
