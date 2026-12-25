@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mygold-id-v2.9';
+const CACHE_NAME = 'mygold-id-v2.10';
 const ASSETS = [
   './',
   './index.html',
@@ -36,8 +36,9 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('manifest.json') ||
     url.pathname.endsWith('index.html')
   ) {
+    // 'no-cache' = selalu tanya server, supaya versi baru muncul tanpa menunggu cache 10 menit
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: 'no-cache' }))
         .then((res) => {
           if (res && res.ok) {
             const clone = res.clone();

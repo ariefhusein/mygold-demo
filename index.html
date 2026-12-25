@@ -1426,7 +1426,7 @@
         </div>
 
         <p class="text-center text-[10px] text-faint pb-2 leading-relaxed">
-          MyGold ID v2.9 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
+          MyGold ID v2.10 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
         </p>
       </div>
     </section>
@@ -1816,8 +1816,8 @@
       pendingInvoiceName: '',
       cetakSourceKey: '',
       cetakTargetBrand: 'antam',
-      priceMode: 'buyback',
-      range: '30H',
+      priceMode: 'jual',
+      range: 'TODAY',
       brandFilter: 'all',
       historyFilter: 'all',
       shareShowNominal: false
@@ -2186,7 +2186,7 @@
       if (name === 'beranda') renderPortfolio();
       if (name === 'tambah') { updatePriceCalc(); if (ui.txType === 'cetak') renderCetakSources(); }
       if (name === 'tambah' && !ui.editingTxId && ui.goldKind === 'digital') { const wEl = document.getElementById('input-weight'); if (wEl && (!wEl.value || wEl.value === '1')) { wEl.value = ''; wEl.placeholder = '0'; updatePriceCalc(); } }
-      if (name === 'harga') renderChart();
+      if (name === 'harga') resetPriceView();
       if (name === 'riwayat') renderHistory();
       if (name === 'profil') renderProfileStats();
       if (name === 'auth') renderSavedAccounts();
@@ -3455,6 +3455,13 @@
           }
         }
       });
+    }
+
+    // Halaman Harga selalu dibuka di: Harga jual, Terbaru, Semua merek
+    function resetPriceView() {
+      setPriceMode('jual');
+      setRange('TODAY');
+      setBrandFilter('all');
     }
 
     function setPriceMode(mode) {
