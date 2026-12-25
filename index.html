@@ -1275,12 +1275,12 @@
               <div>
                 <p class="font-bold text-sm text-main">Antam</p>
                 <p id="card-antam-price" class="text-xs text-muted">Rp2.421.000 / g</p>
-                <p class="text-[10px] text-faint">Spread Rp140.000 (5,5%)</p>
+                <p id="card-antam-spread" class="text-[10px] text-faint">Spread —</p>
               </div>
             </div>
             <div class="text-right">
-              <p class="font-bold text-sm c-green">+Rp15.000</p>
-              <p class="text-[11px] font-semibold c-green">▲ 0,6%</p>
+              <p id="card-antam-chg-rp" class="font-bold text-sm text-muted">—</p>
+              <p id="card-antam-chg-pct" class="text-[11px] font-semibold text-muted">—</p>
             </div>
           </div>
 
@@ -1290,12 +1290,12 @@
               <div>
                 <p class="font-bold text-sm text-main">Galeri24</p>
                 <p id="card-g24-price" class="text-xs text-muted">Rp2.411.000 / g</p>
-                <p class="text-[10px] text-faint">Spread Rp130.000 (5,1%)</p>
+                <p id="card-g24-spread" class="text-[10px] text-faint">Spread —</p>
               </div>
             </div>
             <div class="text-right">
-              <p class="font-bold text-sm c-green">+Rp15.000</p>
-              <p class="text-[11px] font-semibold c-green">▲ 0,6%</p>
+              <p id="card-g24-chg-rp" class="font-bold text-sm text-muted">—</p>
+              <p id="card-g24-chg-pct" class="text-[11px] font-semibold text-muted">—</p>
             </div>
           </div>
 
@@ -1305,18 +1305,18 @@
               <div>
                 <p class="font-bold text-sm text-main">UBS</p>
                 <p id="card-ubs-price" class="text-xs text-muted">Rp2.405.000 / g</p>
-                <p class="text-[10px] text-faint">Spread Rp130.000 (5,1%)</p>
+                <p id="card-ubs-spread" class="text-[10px] text-faint">Spread —</p>
               </div>
             </div>
             <div class="text-right">
-              <p class="font-bold text-sm c-green">+Rp10.000</p>
-              <p class="text-[11px] font-semibold c-green">▲ 0,4%</p>
+              <p id="card-ubs-chg-rp" class="font-bold text-sm text-muted">—</p>
+              <p id="card-ubs-chg-pct" class="text-[11px] font-semibold text-muted">—</p>
             </div>
           </div>
         </div>
 
-        <div class="px-3.5 py-2.5 rounded-xl card text-[11px] leading-snug text-muted">
-          <strong>Data contoh.</strong> Merek di luar Antam, Galeri24, dan UBS memakai estimasi acuan Antam.
+        <div id="price-source-note" class="px-3.5 py-2.5 rounded-xl card text-[11px] leading-snug text-muted">
+          <strong>Data harga harian.</strong> Merek di luar Antam, Galeri24, dan UBS memakai estimasi acuan Antam.
         </div>
       </div>
     </section>
@@ -1607,7 +1607,7 @@
 
     <!-- Toast -->
     <!-- Modal Masukan & Usul Fitur -->
-    <div id="feedback-modal" class="hidden fixed sm:absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-5">
+    <div id="feedback-modal" class="hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-5">
       <div class="card rounded-3xl p-5 w-full max-w-[340px] space-y-3.5 fade-in">
         <div class="flex items-center justify-between">
           <div>
@@ -3379,14 +3379,70 @@
       };
     }
 
+    function fmtShortDateId(iso, withYear) {
+      if (!iso || typeof iso !== 'string') return '';
+      const monthsShort = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+      return withYear
+        ? `${parseInt(parts[2], 10)} ${monthsShort[mIdx]} ${parts[0]}`
+        : `${parseInt(parts[2], 10)} ${monthsShort[mIdx]}`;
+    }
+
     function updateBrandCardPrices() {
       const cur = getCurrentBrandPrices();
-      const cAnt = document.getElementById('card-antam-price');
-      const cG24 = document.getElementById('card-g24-price');
-      const cUbs = document.getElementById('card-ubs-price');
-      if (cAnt) cAnt.textContent = fmtRp(cur.antam) + ' / g';
-      if (cG24) cG24.textContent = fmtRp(cur.galeri24) + ' / g';
-      if (cUbs) cUbs.textContent = fmtRp(cur.ubs) + ' / g';
+      const base = liveLatestPrices || {
+        antam: { buyback: 2421000, jual: 2561000, change_rp: null, change_pct: null },
+        galeri24: { buyback: 2411000, jual: 2541000, change_rp: null, change_pct: null },
+        ubs: { buyback: 2405000, jual: 2535000, change_rp: null, change_pct: null }
+      };
+      const items = [
+        { key: 'antam', id: 'antam', price: cur.antam, meta: base.antam },
+        { key: 'galeri24', id: 'g24', price: cur.galeri24, meta: base.galeri24 },
+        { key: 'ubs', id: 'ubs', price: cur.ubs, meta: base.ubs }
+      ];
+      items.forEach(it => {
+        const pEl = document.getElementById(`card-${it.id}-price`);
+        if (pEl) pEl.textContent = fmtRp(it.price) + ' / g';
+
+        const spEl = document.getElementById(`card-${it.id}-spread`);
+        if (spEl && it.meta && it.meta.jual && it.meta.buyback) {
+          const sp = Math.max(0, it.meta.jual - it.meta.buyback);
+          const pct = (sp / it.meta.jual) * 100;
+          spEl.textContent = `Spread ${fmtRp(sp)} (${pct.toFixed(1).replace('.', ',')}%)`;
+        }
+
+        const rpEl = document.getElementById(`card-${it.id}-chg-rp`);
+        const pctEl = document.getElementById(`card-${it.id}-chg-pct`);
+        if (rpEl && pctEl) {
+          const chgRp = it.meta ? it.meta.change_rp : null;
+          const chgPct = it.meta ? it.meta.change_pct : null;
+          if (chgRp === null || chgRp === undefined || isNaN(chgRp)) {
+            rpEl.textContent = 'Stabil';
+            rpEl.className = 'font-bold text-sm text-muted';
+            pctEl.textContent = '0,0%';
+            pctEl.className = 'text-[11px] font-semibold text-muted';
+          } else if (chgRp > 0) {
+            rpEl.textContent = '+' + fmtRp(chgRp);
+            rpEl.className = 'font-bold text-sm c-green';
+            const pVal = (chgPct !== null && chgPct !== undefined && !isNaN(chgPct)) ? Math.abs(Number(chgPct)) : (chgRp / (it.meta.jual || 1) * 100);
+            pctEl.textContent = `▲ ${pVal.toFixed(1).replace('.', ',')}%`;
+            pctEl.className = 'text-[11px] font-semibold c-green';
+          } else if (chgRp < 0) {
+            rpEl.textContent = '-' + fmtRp(Math.abs(chgRp));
+            rpEl.className = 'font-bold text-sm c-red';
+            const pVal = (chgPct !== null && chgPct !== undefined && !isNaN(chgPct)) ? Math.abs(Number(chgPct)) : (Math.abs(chgRp) / (it.meta.jual || 1) * 100);
+            pctEl.textContent = `▼ ${pVal.toFixed(1).replace('.', ',')}%`;
+            pctEl.className = 'text-[11px] font-semibold c-red';
+          } else {
+            rpEl.textContent = 'Rp0';
+            rpEl.className = 'font-bold text-sm text-muted';
+            pctEl.textContent = 'Stabil · 0,0%';
+            pctEl.className = 'text-[11px] font-semibold text-muted';
+          }
+        }
+      });
     }
 
     function setPriceMode(mode) {
@@ -3407,15 +3463,6 @@
           ? `py-1.5 rounded-lg ${sizeCls} font-bold btn-primary transition`
           : `py-1.5 rounded-lg ${sizeCls} font-semibold text-muted transition`;
       });
-      const map = {
-        'TODAY': liveLatestDate ? `Harga hari ini · ${liveLatestDate}` : 'Harga hari ini · 22 Des 2026',
-        '7H': '15 Des – 21 Des 2026',
-        '30H': '22 Nov – 21 Des 2026',
-        '90H': '23 Sep – 21 Des 2026',
-        'YTD': '1 Jan – 21 Des 2026'
-      };
-      const periodEl = document.getElementById('chart-period');
-      if (periodEl) periodEl.textContent = map[r] || map['30H'];
       renderChart();
     }
 
@@ -3444,7 +3491,7 @@
         const { ctx } = chart;
         const isDark = state.theme === 'dark';
         ctx.save();
-        ctx.font = '700 10.5px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.font = '700 10.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
         ctx.fillStyle = isDark ? '#F1F5F9' : '#0F172A';
@@ -3460,6 +3507,112 @@
         ctx.restore();
       }
     };
+
+    function buildChartSeries(range, isJual) {
+      const latest = liveLatestPrices || {
+        antam: { jual: 2561000, buyback: 2421000 },
+        galeri24: { jual: 2541000, buyback: 2411000 },
+        ubs: { jual: 2535000, buyback: 2405000 }
+      };
+      const antJ = latest.antam.jual || 2561000;
+      const antB = latest.antam.buyback || Math.round(antJ * 0.9);
+      const g24J = latest.galeri24.jual || antJ;
+      const g24B = latest.galeri24.buyback || Math.round(g24J * 0.93);
+      const ubsJ = latest.ubs.jual || antJ;
+      const ubsB = latest.ubs.buyback || Math.round(ubsJ * 0.93);
+
+      // Proportional ratios from live prices so missing historical G24/UBS/buyback fields never collapse or jump to sell price
+      const antBbRatio = antB / antJ;
+      const g24JualRatio = g24J / antJ;
+      const g24BbRatio = g24B / g24J;
+      const ubsJualRatio = ubsJ / antJ;
+      const ubsBbRatio = ubsB / ubsJ;
+      const r1k = v => Math.round(v / 1000) * 1000;
+
+      const normalizeRow = (h) => {
+        const aj = h.antam_jual || (h.antam_buyback ? r1k(h.antam_buyback / antBbRatio) : antJ);
+        const ab = h.antam_buyback || r1k(aj * antBbRatio);
+        const gj = h.galeri24_jual || r1k(aj * g24JualRatio);
+        const gb = h.galeri24_buyback || r1k(gj * g24BbRatio);
+        const uj = h.ubs_jual || r1k(aj * ubsJualRatio);
+        const ub = h.ubs_buyback || r1k(uj * ubsBbRatio);
+        return { date: h.date, aj, ab, gj, gb, uj, ub };
+      };
+
+      if (Array.isArray(liveHistory) && liveHistory.length >= 2) {
+        const valid = liveHistory
+          .filter(h => h && h.date && (h.antam_jual || h.antam_buyback))
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+        if (valid.length >= 2) {
+          const lastIso = valid[valid.length - 1].date;
+          const lastTs = new Date(lastIso + 'T00:00:00').getTime();
+          const daysBackMap = { '7H': 7, '30H': 30, '90H': 90 };
+          let slice = valid;
+
+          if (daysBackMap[range]) {
+            const cutoffTs = lastTs - daysBackMap[range] * 86400000;
+            const inWindow = valid.filter(h => new Date(h.date + 'T00:00:00').getTime() >= cutoffTs);
+            if (inWindow.length >= 2) {
+              slice = inWindow;
+            } else {
+              // Ensure at least 2 points if window is sparse (take nearest preceding point + points in window)
+              slice = valid.slice(-Math.min(valid.length, 3));
+            }
+          } else if (range === 'YTD') {
+            const yr = lastIso.slice(0, 4);
+            const ytd = valid.filter(h => String(h.date).startsWith(yr));
+            slice = ytd.length >= 2 ? ytd : valid;
+          }
+
+          // Downsample cleanly to max 10 points keeping first & last intact
+          if (slice.length > 10) {
+            const sampled = [];
+            for (let i = 0; i < 10; i++) {
+              const idx = Math.round(i * (slice.length - 1) / 9);
+              if (!sampled.length || sampled[sampled.length - 1] !== slice[idx]) sampled.push(slice[idx]);
+            }
+            slice = sampled;
+          }
+
+          const rows = slice.map(normalizeRow);
+          // Anchor last point to exact liveLatestPrices so chart tail matches cards 100%
+          const lastRow = rows[rows.length - 1];
+          lastRow.aj = antJ; lastRow.ab = antB;
+          lastRow.gj = g24J; lastRow.gb = g24B;
+          lastRow.uj = ubsJ; lastRow.ub = ubsB;
+
+          return {
+            labels: rows.map(r => fmtShortDateId(r.date, false)),
+            periodLabel: `${fmtShortDateId(rows[0].date, false)} – ${fmtShortDateId(rows[rows.length - 1].date, true)}`,
+            antam: rows.map(r => isJual ? r.aj : r.ab),
+            g24: rows.map(r => isJual ? r.gj : r.gb),
+            ubs: rows.map(r => isJual ? r.uj : r.ub),
+            isReal: true
+          };
+        }
+      }
+
+      // Offline fallback scaled cleanly to current liveLatestPrices
+      const fbRatios = {
+        '7H':  { labels: ['H-6','H-5','H-4','H-3','H-2','H-1','Hari ini'], mult: [0.988, 0.991, 0.990, 0.994, 0.995, 0.997, 1.0] },
+        '30H': { labels: ['30H','25H','20H','15H','10H','5H','Hari ini'], mult: [0.990, 0.984, 0.976, 0.970, 0.975, 0.988, 1.0] },
+        '90H': { labels: ['90H','75H','60H','45H','30H','15H','Hari ini'], mult: [0.954, 0.964, 0.975, 0.985, 0.990, 0.970, 1.0] },
+        'YTD': { labels: ['Jan','Mar','Mei','Jul','Sep','Nov','Hari ini'], mult: [0.888, 0.913, 0.936, 0.950, 0.954, 0.990, 1.0] }
+      };
+      const fb = fbRatios[range] || fbRatios['30H'];
+      const aBase = isJual ? antJ : antB;
+      const gBase = isJual ? g24J : g24B;
+      const uBase = isJual ? ubsJ : ubsB;
+      return {
+        labels: fb.labels,
+        periodLabel: liveLatestDate ? `Estimasi tren · s/d ${fmtShortDateId(liveLatestDate, true)}` : 'Estimasi tren lokal',
+        antam: fb.mult.map(m => r1k(aBase * m)),
+        g24: fb.mult.map(m => r1k(gBase * m)),
+        ubs: fb.mult.map(m => r1k(uBase * m)),
+        isReal: false
+      };
+    }
 
     function renderChart() {
       const ctx = document.getElementById('goldChart');
@@ -3486,9 +3639,11 @@
       if (dotUbs) dotUbs.style.background = cUbs;
 
       const bf = ui.brandFilter || 'all';
+      const periodEl = document.getElementById('chart-period');
       if (goldChartInstance) goldChartInstance.destroy();
 
       if (ui.range === 'TODAY') {
+        if (periodEl) periodEl.textContent = liveLatestDate ? `Harga hari ini · ${fmtShortDateId(liveLatestDate, true)}` : 'Harga hari ini';
         const cur = getCurrentBrandPrices();
         const items = [
           { key: 'antam', label: 'Antam', value: cur.antam, color: cAntam },
@@ -3555,78 +3710,13 @@
       }
 
       const isJual = ui.priceMode === 'jual';
-      const offA = isJual ? 140000 : 0;
-      const offG = isJual ? 130000 : 0;
-      const offU = isJual ? 130000 : 0;
-      const dsMap = {
-        '7H': { labels: ['15 Des','16 Des','17 Des','18 Des','19 Des','20 Des','21 Des'], antam:[2392000,2398000,2395000,2404000,2406000,2412000,2421000], g24:[2382000,2387000,2384000,2393000,2396000,2402000,2411000], ubs:[2375000,2380000,2378000,2386000,2389000,2395000,2405000] },
-        '30H': { labels: ['22 Nov','27 Nov','2 Des','7 Des','12 Des','17 Des','21 Des'], antam:[2398000,2382000,2362000,2348000,2360000,2390000,2421000], g24:[2385000,2370000,2352000,2343000,2351000,2380000,2411000], ubs:[2378000,2364000,2345000,2336000,2344000,2372000,2405000] },
-        '90H': { labels: ['23 Sep','8 Okt','23 Okt','7 Nov','22 Nov','7 Des','21 Des'], antam:[2310000,2335000,2360000,2385000,2398000,2348000,2421000], g24:[2298000,2322000,2348000,2374000,2385000,2343000,2411000], ubs:[2290000,2314000,2340000,2365000,2378000,2336000,2405000] },
-        'YTD': { labels: ['Jan','Mar','Mei','Jul','Sep','Nov','Des'], antam:[2150000,2210000,2265000,2300000,2310000,2398000,2421000], g24:[2138000,2195000,2252000,2288000,2298000,2385000,2411000], ubs:[2130000,2188000,2245000,2280000,2290000,2378000,2405000] }
-      };
-
-      const monthsShort = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-      const fmtShortDate = (iso) => {
-        if (!iso || typeof iso !== 'string') return '';
-        const parts = iso.split('-');
-        if (parts.length !== 3) return iso;
-        const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
-        return `${parseInt(parts[2], 10)} ${monthsShort[mIdx]}`;
-      };
-
-      let d = null;
-      if (Array.isArray(liveHistory) && liveHistory.length >= 2) {
-        const valid = liveHistory.filter(h => h && h.date && (h.antam_buyback || h.antam_jual));
-        let slice = valid;
-        if (ui.range === '7H') slice = valid.slice(-7);
-        else if (ui.range === '30H') slice = valid.slice(-30);
-        else if (ui.range === '90H') slice = valid.slice(-90);
-        else if (ui.range === 'YTD') {
-          const yr = (liveLatestDate || new Date().toISOString().slice(0, 10)).slice(0, 4);
-          const ytd = valid.filter(h => String(h.date).startsWith(yr));
-          slice = ytd.length >= 2 ? ytd : valid;
-        }
-        if (slice.length >= 2) {
-          if (slice.length > 12) {
-            const sampled = [];
-            for (let i = 0; i < 12; i++) {
-              const idx = Math.round(i * (slice.length - 1) / 11);
-              sampled.push(slice[idx]);
-            }
-            slice = sampled;
-          }
-          d = {
-            labels: slice.map(h => fmtShortDate(h.date)),
-            antam: slice.map(h => isJual ? (h.antam_jual || h.antam_buyback) : (h.antam_buyback || h.antam_jual)),
-            g24: slice.map(h => isJual ? (h.galeri24_jual || h.galeri24_buyback) : (h.galeri24_buyback || h.galeri24_jual)),
-            ubs: slice.map(h => isJual ? (h.ubs_jual || h.ubs_buyback) : (h.ubs_buyback || h.ubs_jual)),
-            isReal: true
-          };
-        }
-      }
-
-      if (!d) {
-        const fb = dsMap[ui.range] || dsMap['30H'];
-        d = {
-          labels: fb.labels.slice(),
-          antam: fb.antam.map(v => v + offA),
-          g24: fb.g24.map(v => v + offG),
-          ubs: fb.ubs.map(v => v + offU),
-          isReal: false
-        };
-        if (liveLatestPrices) {
-          const last = d.labels.length - 1;
-          if (liveLatestDate) d.labels[last] = fmtShortDate(liveLatestDate);
-          d.antam[last] = isJual ? liveLatestPrices.antam.jual : liveLatestPrices.antam.buyback;
-          d.g24[last] = isJual ? liveLatestPrices.galeri24.jual : liveLatestPrices.galeri24.buyback;
-          d.ubs[last] = isJual ? liveLatestPrices.ubs.jual : liveLatestPrices.ubs.buyback;
-        }
-      }
+      const d = buildChartSeries(ui.range, isJual);
+      if (periodEl) periodEl.textContent = d.periodLabel;
 
       const allDatasets = [
-        { key: 'antam', label: 'Antam', data: d.antam, borderColor: cAntam, borderWidth: 2.5, tension: 0.36, fill: false, pointRadius: c => c.dataIndex === d.antam.length - 1 ? 4 : 0 },
-        { key: 'galeri24', label: 'Galeri24', data: d.g24, borderColor: cG24, borderWidth: 2.2, tension: 0.36, fill: false, pointRadius: c => c.dataIndex === d.g24.length - 1 ? 4 : 0 },
-        { key: 'ubs', label: 'UBS', data: d.ubs, borderColor: cUbs, borderWidth: 2, tension: 0.36, fill: false, pointRadius: c => c.dataIndex === d.ubs.length - 1 ? 4 : 0 }
+        { key: 'antam', label: 'Antam', data: d.antam, borderColor: cAntam, borderWidth: 2.5, tension: 0.32, fill: false, pointRadius: c => c.dataIndex === d.antam.length - 1 ? 4 : 0 },
+        { key: 'galeri24', label: 'Galeri24', data: d.g24, borderColor: cG24, borderWidth: 2.2, tension: 0.32, fill: false, pointRadius: c => c.dataIndex === d.g24.length - 1 ? 4 : 0 },
+        { key: 'ubs', label: 'UBS', data: d.ubs, borderColor: cUbs, borderWidth: 2, tension: 0.32, fill: false, pointRadius: c => c.dataIndex === d.ubs.length - 1 ? 4 : 0 }
       ].filter(ds => bf === 'all' || bf === ds.key);
 
       goldChartInstance = new Chart(ctx, {
@@ -3637,7 +3727,7 @@
           interaction: { mode: 'index', intersect: false },
           plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0F172A', padding: 10, cornerRadius: 10, callbacks: { label: item => `${item.dataset.label}: ${fmtRp(item.raw)}` } } },
           scales: {
-            x: { grid: { display: false }, ticks: { color: isDark ? '#94A3B8' : '#526277', font: { size: 10 } }, border: { display: false } },
+            x: { grid: { display: false }, ticks: { color: isDark ? '#94A3B8' : '#526277', font: { size: 10 }, maxRotation: 0, autoSkip: true }, border: { display: false } },
             y: { position: 'right', grid: { color: isDark ? '#1E293B' : '#E5EAE8' }, ticks: { color: isDark ? '#94A3B8' : '#526277', font: { size: 10 }, maxTicksLimit: 4, callback: v => fmtJt(v, 2) }, border: { display: false } }
           }
         }
@@ -3677,15 +3767,50 @@
       if (Array.isArray(data.history) && data.history.length > 0) {
         liveHistory = data.history.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
       }
+      const calcDelta = (key, curVal) => {
+        if (!Array.isArray(liveHistory) || liveHistory.length < 2 || !curVal) return { rp: null, pct: null };
+        for (let i = liveHistory.length - 2; i >= 0; i--) {
+          const prev = liveHistory[i] && liveHistory[i][key];
+          if (prev && prev > 0) {
+            const diff = curVal - prev;
+            return { rp: diff, pct: (diff / prev) * 100 };
+          }
+        }
+        return { rp: null, pct: null };
+      };
+      const antJVal = ant.jual || 2438000;
+      const g24JVal = g24.jual || 2338000;
+      const ubsJVal = ubs.jual || 2278000;
+      const dAnt = calcDelta('antam_jual', antJVal);
+      const dG24 = calcDelta('galeri24_jual', g24JVal);
+      const dUbs = calcDelta('ubs_jual', ubsJVal);
+
       liveLatestPrices = {
-        antam: { jual: ant.jual || 2561000, buyback: ant.buyback || Math.round((ant.jual || 2438000) * 0.9) },
-        galeri24: { jual: g24.jual || 2541000, buyback: g24.buyback || Math.round((g24.jual || 2338000) * 0.93) },
-        ubs: { jual: ubs.jual || 2535000, buyback: ubs.buyback || Math.round((ubs.jual || 2278000) * 0.93) }
+        antam: {
+          jual: antJVal,
+          buyback: ant.buyback || Math.round(antJVal * 0.9),
+          change_rp: (ant.change_rp !== undefined && ant.change_rp !== null) ? ant.change_rp : dAnt.rp,
+          change_pct: (ant.change_pct !== undefined && ant.change_pct !== null) ? ant.change_pct : dAnt.pct
+        },
+        galeri24: {
+          jual: g24JVal,
+          buyback: g24.buyback || Math.round(g24JVal * 0.93),
+          change_rp: (g24.change_rp !== undefined && g24.change_rp !== null) ? g24.change_rp : dG24.rp,
+          change_pct: (g24.change_pct !== undefined && g24.change_pct !== null) ? g24.change_pct : dG24.pct
+        },
+        ubs: {
+          jual: ubsJVal,
+          buyback: ubs.buyback || Math.round(ubsJVal * 0.93),
+          change_rp: (ubs.change_rp !== undefined && ubs.change_rp !== null) ? ubs.change_rp : dUbs.rp,
+          change_pct: (ubs.change_pct !== undefined && ubs.change_pct !== null) ? ubs.change_pct : dUbs.pct
+        }
       };
       updateBrandCardPrices();
-      if (ui.range === 'TODAY') {
-        const periodEl = document.getElementById('chart-period');
-        if (periodEl && liveLatestDate) periodEl.textContent = `Harga hari ini · ${liveLatestDate}`;
+      const noteEl = document.getElementById('price-source-note');
+      if (noteEl) {
+        noteEl.innerHTML = isLive
+          ? '<strong>Data harga harian otomatis.</strong> Merek di luar Antam, Galeri24, dan UBS memakai estimasi acuan Antam.'
+          : '<strong>Data harga tersimpan (offline).</strong> Akan diperbarui otomatis saat koneksi tersedia.';
       }
 
       // Update status badge
