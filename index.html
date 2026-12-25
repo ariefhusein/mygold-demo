@@ -1315,9 +1315,6 @@
           </div>
         </div>
 
-        <div id="price-source-note" class="px-3.5 py-2.5 rounded-xl card text-[11px] leading-snug text-muted">
-          <strong>Data harga harian.</strong> Antam, Galeri24, dan UBS memakai harga mereknya masing-masing. Hanya merek yang belum punya data harga, seperti Lotus Archi dan King Halim, yang diperkirakan dari harga Antam.
-        </div>
       </div>
     </section>
 
@@ -3845,16 +3842,6 @@
         }
       };
       updateBrandCardPrices();
-      const noteEl = document.getElementById('price-source-note');
-      if (noteEl) {
-        const age = data.date ? priceAgeDays(data.date) : 0;
-        const estNames = [['Antam', ant], ['Galeri24', g24], ['UBS', ubs]].filter(x => !x[1].buyback).map(x => x[0]);
-        noteEl.innerHTML = `<strong>Harga per ${fmtShortDateId(data.date, true)}.</strong> ` +
-          (age >= 1 ? 'Ini harga terakhir yang tersedia. ' : '') +
-          (estNames.length ? `Buyback ${estNames.join(' dan ')} masih perkiraan. ` : '') +
-          'Antam, Galeri24, dan UBS memakai harga mereknya masing-masing. Hanya merek yang belum punya data harga, seperti Lotus Archi dan King Halim, yang diperkirakan dari harga Antam.';
-      }
-
       // Label tanggal harga: selalu menyebut tanggal datanya, kuning bila sudah lewat 2 hari
       const st = document.getElementById('home-price-status');
       if (st) {
