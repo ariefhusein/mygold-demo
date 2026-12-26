@@ -2440,9 +2440,16 @@
       }
     }
     function quickSwitchAccount(email) {
-      const accs = getAccounts();
-      if (!accs[email]) return;
-      finishLogin(email, false);
+      const acc = getAccounts()[email];
+      if (!acc) return;
+      // Akun lama tanpa kata sandi (masuk lewat Google tiruan) tetap bisa dibuka
+      if (!acc.passHash) { finishLogin(email, false); return; }
+      setAuthMode('login');
+      document.getElementById('auth-email').value = email;
+      const pass = document.getElementById('auth-pass');
+      pass.value = '';
+      pass.focus();
+      showToast('Masukkan kata sandi akun ini');
     }
     function renderSavedAccounts() {
       const accs = Object.values(getAccounts());
