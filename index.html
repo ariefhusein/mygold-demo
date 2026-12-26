@@ -997,7 +997,7 @@
           <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl subtle-bg border border-theme">
             <span class="text-xs font-medium text-muted" data-i18n="lbl_manual">Ketik manual</span>
             <div class="flex items-center gap-1">
-              <input id="kyc-target-gram" type="number" min="1" step="0.5" value="25" oninput="updateKycPreview()" class="w-20 text-right font-extrabold text-sm text-main bg-transparent focus:outline-none">
+              <input id="kyc-target-gram" type="number" inputmode="decimal" min="1" step="0.5" value="25" oninput="setKycTarget(this.value, this)" class="w-20 text-right font-extrabold text-sm text-main bg-transparent focus:outline-none">
               <span class="text-xs font-bold text-muted">g</span>
             </div>
           </div>
@@ -1007,7 +1007,14 @@
         <div class="card rounded-2xl p-4">
           <label class="text-[11px] font-bold tracking-wider uppercase text-muted block mb-2" data-i18n="lbl_purpose">Untuk tujuan apa?</label>
           <div class="flex flex-wrap gap-1.5 mb-2.5" id="kyc-purpose-chips"></div>
-          <input id="kyc-purpose-custom" type="text" oninput="updateKycPreview()" placeholder="Contoh: DP Rumah / Liburan" class="hidden w-full px-3.5 py-2.5 rounded-xl subtle-bg border border-theme text-sm font-medium text-main focus:outline-none">
+          <input id="kyc-purpose-custom" type="text" oninput="updateKycPreview()" placeholder="Contoh: Beli Tanah / DP Rumah" class="hidden w-full px-3.5 py-2.5 rounded-xl subtle-bg border border-theme text-sm font-medium text-main focus:outline-none">
+          <label id="kyc-purpose-gram-row" class="hidden mt-2 flex items-center justify-between px-3.5 py-2.5 rounded-xl subtle-bg border border-theme">
+            <span class="text-xs font-medium text-muted" data-i18n="lbl_purpose_gram">Target emas</span>
+            <span class="flex items-center gap-1">
+              <input id="kyc-purpose-gram" type="number" inputmode="decimal" min="1" step="0.5" placeholder="500" oninput="setKycTarget(this.value, this)" class="w-20 text-right font-extrabold text-sm text-main bg-transparent focus:outline-none">
+              <span class="text-xs font-bold text-muted">g</span>
+            </span>
+          </label>
         </div>
 
         <!-- Island 4: Jangka Waktu -->
@@ -1465,7 +1472,7 @@
         </div>
 
         <p class="text-center text-[10px] text-faint pb-2 leading-relaxed">
-          MyGold ID v2.19 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
+          MyGold ID v2.20 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
         </p>
       </div>
     </section>
@@ -1779,7 +1786,7 @@
         kyc_header: 'Profil & Target', kyc_title: 'Atur target emasmu',
         kyc_sub: 'Supaya progres tabunganmu gampang dipantau tiap bulan.',
         lbl_name: 'Nama Panggilan', lbl_target_gram: 'Target nabung emas (gram)', lbl_manual: 'Ketik manual',
-        lbl_purpose: 'Untuk tujuan apa?', lbl_duration: 'Jangka waktu', btn_save_target: 'Simpan & Mulai',
+        lbl_purpose: 'Untuk tujuan apa?', lbl_purpose_gram: 'Target emas', lbl_duration: 'Jangka waktu', btn_save_target: 'Simpan & Mulai',
         pf_label: 'Nilai portofolio emas', pf_basis: 'Basis buyback', pf_total: 'Total emas', pf_cost: 'Modal', pf_profit: 'Estimasi untung',
         act_buy: 'Beli', act_sell: 'Jual', act_print: 'Cetak', act_print_full: 'Cetak Fisik',
         home_prices: 'Harga hari ini / gram', sample_data: 'Data contoh', home_assets: 'Rekap aset',
@@ -1804,7 +1811,7 @@
         kyc_header: 'Profile & Goal', kyc_title: 'Set your gold goal',
         kyc_sub: 'Keep your monthly saving pace crystal clear.',
         lbl_name: 'Display Name', lbl_target_gram: 'Target gold (grams)', lbl_manual: 'Type manually',
-        lbl_purpose: 'What is this for?', lbl_duration: 'Duration', btn_save_target: 'Save & Continue',
+        lbl_purpose: 'What is this for?', lbl_purpose_gram: 'Gold target', lbl_duration: 'Duration', btn_save_target: 'Save & Continue',
         pf_label: 'Gold portfolio value', pf_basis: 'Buyback basis', pf_total: 'Total gold', pf_cost: 'Cost basis', pf_profit: 'Est. profit',
         act_buy: 'Buy', act_sell: 'Sell', act_print: 'Mint', act_print_full: 'Mint Physical',
         home_prices: "Today's price / gram", sample_data: 'Sample data', home_assets: 'Holdings',
@@ -2490,14 +2497,13 @@
       document.getElementById('kyc-job').value = state.jobSelect || '';
       document.getElementById('kyc-job-custom').value = state.jobCustom || '';
       onJobChange();
-      document.getElementById('kyc-target-gram').value = state.goal.targetGram || 25;
+      setKycTarget(state.goal.targetGram || 25);
       ui.kycMonths = DURATIONS.includes(state.goal.months) ? state.goal.months : 12;
       const known = PURPOSES.includes(state.goal.purpose);
       ui.kycPurpose = known ? state.goal.purpose : 'Lainnya';
       const customEl = document.getElementById('kyc-purpose-custom');
-      customEl.classList.toggle('hidden', ui.kycPurpose !== 'Lainnya');
       customEl.value = known ? '' : (state.goal.purpose || '');
-      renderKycChips();
+      togglePurposeCustom();
       updateKycPreview();
       switchScreen('kyc');
     }
@@ -2519,11 +2525,24 @@
         <button onclick="selectKycDuration(${m})" class="py-2 rounded-xl text-xs font-bold border transition ${ui.kycMonths === m ? 'btn-primary border-transparent' : 'subtle-bg text-main border-theme'}">${m} bln</button>
       `).join('');
     }
-    function selectKycTarget(g) { document.getElementById('kyc-target-gram').value = g; renderKycChips(); updateKycPreview(); }
+    function selectKycTarget(g) { setKycTarget(g); updateKycPreview(); }
+    // Target gram bisa diketik di dua tempat (kartu Target dan tujuan "Lainnya"); isinya selalu disamakan.
+    function setKycTarget(value, typedIn) {
+      ['kyc-target-gram', 'kyc-purpose-gram'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el !== typedIn) el.value = value;
+      });
+      if (typedIn) updateKycPreview();
+    }
+    function togglePurposeCustom() {
+      const isCustom = ui.kycPurpose === 'Lainnya';
+      document.getElementById('kyc-purpose-custom').classList.toggle('hidden', !isCustom);
+      document.getElementById('kyc-purpose-gram-row').classList.toggle('hidden', !isCustom);
+    }
     function selectKycPurpose(p) {
       ui.kycPurpose = p;
-      document.getElementById('kyc-purpose-custom').classList.toggle('hidden', p !== 'Lainnya');
-      renderKycChips(); updateKycPreview();
+      togglePurposeCustom();
+      updateKycPreview();
     }
     function selectKycDuration(m) { ui.kycMonths = m; renderKycChips(); updateKycPreview(); }
 
