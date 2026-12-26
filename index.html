@@ -304,7 +304,7 @@
     body.dark input[type="date"], body.dark select { color-scheme: dark; }
     .nav-active { color: var(--accent-green); }
     .seg-active { background: var(--bg-card); color: var(--text-main); box-shadow: 0 1px 4px rgba(0,0,0,0.1); border: 1px solid var(--border); }
-    .screen-z { position: relative; z-index: 10; }
+    .screen-z { position: relative; z-index: 10; overflow-x: hidden; overflow-x: clip; }
 
     /* === ONBOARDING DARK NEON VAULT (PILIHAN 1) === */
     #screen-onboarding {
@@ -982,12 +982,12 @@
 
     <!-- BERANDA -->
     <section id="screen-beranda" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-6 fade-in">
-      <div class="px-5 pt-2 pb-3 flex items-center justify-between">
-        <div>
+      <div class="px-5 pt-2 pb-3 flex items-center justify-between gap-3">
+        <div class="min-w-0 flex-1">
           <p id="greeting-text" class="text-xs text-muted font-medium">Selamat pagi,</p>
-          <h1 id="user-name-display" class="text-xl font-extrabold text-main tracking-tight">Arief</h1>
+          <h1 id="user-name-display" class="text-xl font-extrabold text-main tracking-tight truncate">Arief</h1>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <button onclick="openShareModal()" title="Bagikan Progres Tabungan" class="w-9 h-9 rounded-full card flex items-center justify-center c-green">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>
           </button>
@@ -1411,7 +1411,7 @@
         </div>
 
         <p class="text-center text-[10px] text-faint pb-2 leading-relaxed">
-          MyGold ID v2.14 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
+          MyGold ID v2.15 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
         </p>
       </div>
     </section>
@@ -2239,7 +2239,9 @@
       else if (h >= 11 && h < 15) g = state.lang === 'en' ? 'Good afternoon,' : 'Selamat siang,';
       else if (h >= 15 && h < 18) g = state.lang === 'en' ? 'Good afternoon,' : 'Selamat sore,';
       document.getElementById('greeting-text').textContent = g;
-      document.getElementById('user-name-display').textContent = state.userName || 'Arief';
+      const nameEl = document.getElementById('user-name-display');
+      nameEl.textContent = state.userName || 'Arief';
+      nameEl.style.fontSize = nameEl.textContent.length > 16 ? '16px' : ''; // nama panjang dikecilkan dulu sebelum dipotong
       document.getElementById('profile-name-card').textContent = state.userName || 'Arief';
       renderUserAvatar();
       const knob = document.getElementById('privacy-knob');
