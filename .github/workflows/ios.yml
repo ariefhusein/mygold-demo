@@ -9,7 +9,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   uji:
-    runs-on: macos-26-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        # Mac arm64 lebih cepat tetapi antreannya sering penuh; Intel sebagai cadangan.
+        mac: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -19,6 +24,11 @@ jobs:
           curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o /tmp/xg.zip && unzip -q /tmp/xg.zip -d /tmp
           export PATH=/tmp/xcodegen/bin:$PATH
           ios/siapkan.sh
+      - name: Bangun
+        run: |
+          cd ios
+          set -o pipefail
+          xcodebuild build-for-testing -project MyGold.xcodeproj -scheme MyGold -destination "generic/platform=iOS Simulator" ONLY_ACTIVE_ARCH=NO -derivedDataPath build/dd | grep -E "error|warning: |BUILD|Compiling" | tee build/bangun.txt
       - name: Nyalakan iPhone simulasi
         run: |
           xcrun simctl list devices available | grep iPhone
@@ -28,11 +38,6 @@ jobs:
           xcrun simctl spawn "$ID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
           xcrun simctl spawn "$ID" notifyutil -p com.apple.BiometricKit.enrollmentChanged
           xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100
-      - name: Bangun
-        run: |
-          cd ios
-          set -o pipefail
-          xcodebuild build-for-testing -project MyGold.xcodeproj -scheme MyGold -destination "id=$SIM" -derivedDataPath build/dd | grep -E "error|warning: |BUILD|Compiling" | tee build/bangun.txt
       - name: Uji
         run: |
           cd ios
@@ -45,6 +50,6 @@ jobs:
           mkdir -p /tmp/hasil && cp ios/build/*.txt /tmp/hasil/ || true
           xcrun xcresulttool export attachments --path ios/build/hasil.xcresult --output-path /tmp/hasil/gambar || true
           tail -c 200000 /tmp/hasil/uji-penuh.txt > /tmp/hasil/u && mv /tmp/hasil/u /tmp/hasil/uji-penuh.txt || true
-          cd /tmp/hasil && git init -q -b ios-hasil && git add -A
+          cd /tmp/hasil && git init -q -b ios-hasil-${{ matrix.mac }} && git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Hasil uji $GITHUB_SHA"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ios-hasil
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ios-hasil-${{ matrix.mac }}
