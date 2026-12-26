@@ -1708,11 +1708,17 @@
           </div>
           <div>
             <label for="forgot-pass" class="text-xs font-bold text-main block mb-1">Kata sandi baru</label>
-            <input id="forgot-pass" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Minimal 6 karakter" class="w-full p-3 rounded-2xl subtle-bg border border-theme text-sm text-main focus:outline-none">
+            <div class="relative">
+              <input id="forgot-pass" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Minimal 6 karakter" style="padding-right:48px" class="w-full p-3 rounded-2xl subtle-bg border border-theme text-sm text-main focus:outline-none">
+              <button type="button" data-pass-toggle="forgot-pass" onclick="togglePassword(this)" aria-label="Lihat kata sandi baru" aria-pressed="false" class="text-muted" style="position:absolute; right:0; top:0; bottom:0; width:44px; display:flex; align-items:center; justify-content:center"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button>
+            </div>
           </div>
           <div>
             <label for="forgot-pass2" class="text-xs font-bold text-main block mb-1">Ulangi kata sandi baru</label>
-            <input id="forgot-pass2" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ketik sekali lagi" class="w-full p-3 rounded-2xl subtle-bg border border-theme text-sm text-main focus:outline-none">
+            <div class="relative">
+              <input id="forgot-pass2" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ketik sekali lagi" style="padding-right:48px" class="w-full p-3 rounded-2xl subtle-bg border border-theme text-sm text-main focus:outline-none">
+              <button type="button" data-pass-toggle="forgot-pass2" onclick="togglePassword(this)" aria-label="Lihat ulangan kata sandi baru" aria-pressed="false" class="text-muted" style="position:absolute; right:0; top:0; bottom:0; width:44px; display:flex; align-items:center; justify-content:center"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button>
+            </div>
           </div>
           <button type="button" id="forgot-resend" onclick="sendForgotCode()" class="text-xs font-bold c-green" style="padding:4px 0">Kirim ulang kode</button>
         </div>
@@ -2421,7 +2427,7 @@
       input.type = shown ? 'text' : 'password';
       btn.setAttribute('aria-pressed', String(shown));
       btn.setAttribute('aria-label', btn.getAttribute('aria-label').replace(/^\S+/, shown ? 'Sembunyikan' : 'Lihat'));
-      btn.style.color = shown ? '#00F5A0' : '#94A3B8';
+      btn.style.color = shown ? (btn.closest('#forgot-modal') ? 'var(--accent-green)' : '#00F5A0') : '#94A3B8';
     }
     function togglePassword(btn) { setPasswordShown(btn, btn.getAttribute('aria-pressed') !== 'true'); }
     function hidePasswords() { document.querySelectorAll('[data-pass-toggle]').forEach(b => setPasswordShown(b, false)); }
@@ -2574,6 +2580,7 @@
     }
     function openForgotModal() {
       forgotEmail = '';
+      hidePasswords();
       ['forgot-code', 'forgot-pass', 'forgot-pass2'].forEach(id => { document.getElementById(id).value = ''; });
       const typed = document.getElementById('auth-email').value.trim().toLowerCase();
       document.getElementById('forgot-email').value = typed;
