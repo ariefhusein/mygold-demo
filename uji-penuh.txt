@@ -1,0 +1,221 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project MyGold.xcodeproj -scheme MyGold -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -resultBundlePath build/hasil.xcresult -parallel-testing-enabled NO
+
+Writing result bundle at path:
+	/Users/runner/work/mygold-demo/mygold-demo/ios/build/hasil.xcresult
+
+2026-12-26 15:16:27.647524+0000 MyGoldUITests-Runner[15784:52660] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-26 15:16:49.955.
+Test Suite 'MyGoldUITests.xctest' started at 2026-12-26 15:16:49.956.
+Test Suite 'AlurUtama' started at 2026-12-26 15:16:49.958.
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' started.
+    t =     0.00s Start Test at 2026-12-26 15:16:49.963
+    t =     0.92s Set Up
+    t =     0.92s Terminate io.github.ariefhusein.mygold:0
+    t =     0.93s Open io.github.ariefhusein.mygold
+    t =     0.93s     Launch io.github.ariefhusein.mygold
+    t =    20.42s         Setting up automation session
+    t =    26.48s         Wait for io.github.ariefhusein.mygold to idle
+    t =   110.73s Added attachment named 'tanpa-hasil'
+/Users/runner/work/mygold-demo/mygold-demo/ios/UITests/AlurUtama.swift:54: error: -[MyGoldUITests.AlurUtama test1_DaftarDanCatat] : failed - Tidak ada hasil dari halaman
+    t =   128.29s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' failed (139.612 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test2_BukaUlangDanLayarLain]' started.
+    t =     0.01s Start Test at 2026-12-26 15:19:09.586
+    t =     0.16s Set Up
+    t =     0.17s Terminate io.github.ariefhusein.mygold:17033
+    t =     6.26s Open io.github.ariefhusein.mygold
+    t =     6.26s     Launch io.github.ariefhusein.mygold
+    t =     8.56s         Setting up automation session
+    t =    15.12s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: GAGAL: Error Domain=WKErrorDomain Code=4 "Terjadi pengecualian JavaScript" UserInfo={WKJavaScriptExceptionLineNumber=0, WKJavaScriptExceptionMessage=Error: Tombol tidak ada: Tambah, WKJavaScriptExceptionColumnNumber=0, NSLocalizedDescription=Terjadi pengecualian JavaScript}
+/Users/runner/work/mygold-demo/mygold-demo/ios/UITests/AlurUtama.swift:47: error: -[MyGoldUITests.AlurUtama test2_BukaUlangDanLayarLain] : XCTAssertFalse failed - GAGAL: Error Domain=WKErrorDomain Code=4 "Terjadi pengecualian JavaScript" UserInfo={WKJavaScriptExceptionLineNumber=0, WKJavaScriptExceptionMessage=Error: Tombol tidak ada: Tambah, WKJavaScriptExceptionColumnNumber=0, NSLocalizedDescription=Terjadi pengecualian JavaScript}
+    t =    25.26s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test2_BukaUlangDanLayarLain]' failed (40.268 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test3_Bagikan]' started.
+    t =     0.00s Start Test at 2026-12-26 15:19:49.855
+    t =     0.04s Set Up
+    t =     0.04s Terminate io.github.ariefhusein.mygold:18668
+    t =    10.05s Open io.github.ariefhusein.mygold
+    t =    10.05s     Launch io.github.ariefhusein.mygold
+    t =    16.37s         Setting up automation session
+    t =    21.97s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: Sekolah Anak · 25 g · gambar 300 px, 1523 ms | widget: kosong
+    t =    73.95s Added attachment named '09-kartu-bagikan'
+/Users/runner/work/mygold-demo/mygold-demo/ios/UITests/AlurUtama.swift:115: error: -[MyGoldUITests.AlurUtama test3_Bagikan] : XCTAssertTrue failed - Sekolah Anak · 25 g · gambar 300 px, 1523 ms | widget: kosong
+    t =    73.96s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test3_Bagikan]' failed (75.937 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test4_Pengingat]' started.
+    t =     0.00s Start Test at 2026-12-26 15:21:05.792
+    t =     0.03s Set Up
+    t =     0.03s Terminate io.github.ariefhusein.mygold:18850
+    t =     3.04s Open io.github.ariefhusein.mygold
+    t =     3.04s     Launch io.github.ariefhusein.mygold
+    t =     5.04s         Setting up automation session
+    t =    10.29s         Wait for io.github.ariefhusein.mygold to idle
+    t =    13.57s Waiting 30.0s for Button (First Match) to exist
+    t =    14.58s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    14.58s         Checking existence of `Button (First Match)`
+    t =    43.85s             Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    43.87s         Capturing element debug description
+    t =    43.87s     Checking existence of `Button (First Match)`
+    t =    43.88s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    63.64s Added attachment named '11-izin-notifikasi'
+    t =    63.65s Tap Button (First Match)
+    t =    63.65s     Wait for com.apple.springboard to idle
+    t =    63.66s     Find the Button (First Match)
+    t =    63.66s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    63.84s     Check for interrupting elements affecting "Allow" Button
+    t =    63.87s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    64.02s         Find: Descendants matching predicate identifier == "NotificationShortLookView" OR elementType == 7
+    t =    64.03s Failed to construct element query matching interruption. Interrupting element Alert, foreground application Application 'com.apple.springboard', element application: (null). If your test failed after this unhandled interruption, please file a bug and attach your .xcresult bundle.
+    t =    64.04s     Synthesize event
+    t =    64.60s     Wait for com.apple.springboard to idle
+HASIL: false 1 | widget: kosong
+/Users/runner/work/mygold-demo/mygold-demo/ios/UITests/AlurUtama.swift:129: error: -[MyGoldUITests.AlurUtama test4_Pengingat] : XCTAssertTrue failed
+    t =    66.34s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test4_Pengingat]' failed (67.191 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test5_Kunci]' started.
+    t =     0.00s Start Test at 2026-12-26 15:22:12.984
+    t =     0.03s Set Up
+    t =     0.03s Terminate io.github.ariefhusein.mygold:21218
+    t =     1.09s Open io.github.ariefhusein.mygold
+    t =     1.09s     Launch io.github.ariefhusein.mygold
+    t =     2.61s         Setting up automation session
+    t =     6.90s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: false | widget: kosong
+/Users/runner/work/mygold-demo/mygold-demo/ios/UITests/AlurUtama.swift:135: error: -[MyGoldUITests.AlurUtama test5_Kunci] : XCTAssertTrue failed - Kunci tidak menyala
+    t =    44.54s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test5_Kunci]' failed (48.605 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test6_WidgetGaleri]' started.
+    t =     0.00s Start Test at 2026-12-26 15:23:01.591
+    t =     0.04s Set Up
+    t =     0.04s Open io.github.ariefhusein.mygold
+    t =     0.05s     Launch io.github.ariefhusein.mygold
+    t =     0.05s         Terminate io.github.ariefhusein.mygold:23118
+    t =     6.07s         Setting up automation session
+    t =    11.66s         Wait for io.github.ariefhusein.mygold to idle
+    t =    20.05s Added attachment named '16-widget'
+    t =    20.06s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test6_WidgetGaleri]' passed (20.915 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test7_WidgetDiLayarUtama]' started.
+    t =     0.00s Start Test at 2026-12-26 15:23:22.507
+    t =     0.03s Set Up
+    t =     0.03s Pressing Home button
+    t =     2.50s Press Application 'com.apple.springboard'[0.50, 0.62] for 3.0 seconds
+    t =     2.50s     Wait for com.apple.springboard to idle
+    t =     2.99s     Find the Application 'com.apple.springboard'
+    t =     3.00s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =     3.54s     Check for interrupting elements affecting " " Application
+    t =     3.58s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =     3.84s         Find: Descendants matching predicate identifier == "NotificationShortLookView" OR elementType == 7
+    t =     3.86s     Synthesize event
+    t =     3.90s         Find the Application 'com.apple.springboard'
+    t =     3.90s             Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =     4.15s         Find the Application 'com.apple.springboard'
+    t =     4.15s             Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =     4.43s         Find the Application 'com.apple.springboard'
+    t =     4.44s             Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =     8.45s     Wait for com.apple.springboard to idle
+    t =     8.63s Waiting 15.0s for "Edit" Button to exist
+    t =     9.71s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =     9.71s         Checking existence of `"Edit" Button`
+    t =     9.72s             Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    10.99s             Find: Descendants matching type Button
+    t =    10.99s             Find: Elements matching predicate '"Edit" IN identifiers'
+    t =    11.13s Tap "Edit" Button
+    t =    11.13s     Wait for com.apple.springboard to idle
+    t =    12.34s     Find the "Edit" Button
+    t =    12.34s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    12.80s         Find: Descendants matching type Button
+    t =    12.80s         Find: Elements matching predicate '"Edit" IN identifiers'
+    t =    12.81s     Check for interrupting elements affecting "Edit" Button
+    t =    13.02s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    13.28s         Find: Descendants matching predicate identifier == "NotificationShortLookView" OR elementType == 7
+    t =    13.37s     Synthesize event
+    t =    18.12s     Wait for com.apple.springboard to idle
+    t =    19.82s Waiting 10.0s for "Add Widget" Button to exist
+    t =    20.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Widget" Button`
+    t =    20.87s         Checking existence of `"Add Widget" Button`
+    t =    20.87s             Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    22.54s             Find: Descendants matching type Button
+    t =    22.55s             Find: Elements matching predicate '"Add Widget" IN identifiers'
+    t =    22.57s Tap "Add Widget" Button
+    t =    22.57s     Wait for com.apple.springboard to idle
+    t =    22.84s     Find the "Add Widget" Button
+    t =    22.85s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    23.61s         Find: Descendants matching type Button
+    t =    23.62s         Find: Elements matching predicate '"Add Widget" IN identifiers'
+    t =    23.63s     Check for interrupting elements affecting "Add Widget" Button
+    t =    23.81s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    24.59s         Find: Descendants matching predicate identifier == "NotificationShortLookView" OR elementType == 7
+    t =    24.62s     Synthesize event
+    t =    28.57s     Wait for com.apple.springboard to idle
+    t =    30.59s Waiting 20.0s for SearchField (First Match) to exist
+    t =    31.66s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    31.66s         Checking existence of `SearchField (First Match)`
+    t =    31.66s             Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    32.12s Tap SearchField (First Match)
+    t =    32.12s     Wait for com.apple.springboard to idle
+    t =    32.14s     Find the SearchField (First Match)
+    t =    32.14s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    32.58s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    32.62s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    33.17s         Find: Descendants matching predicate identifier == "NotificationShortLookView" OR elementType == 7
+    t =    33.20s     Synthesize event
+    t =    38.58s     Wait for com.apple.springboard to idle
+    t =    62.65s Type 'MyGold' into "Search Widgets" SearchField
+    t =    62.65s     Wait for com.apple.springboard to idle
+    t =    63.03s     Find the "Search Widgets" SearchField
+    t =    63.03s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    64.47s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    64.50s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    65.48s         Find: Descendants matching predicate identifier == "NotificationShortLookView" OR elementType == 7
+    t =    65.55s     Synthesize event
+    t =    66.13s     Wait for com.apple.springboard to idle
+    t =    74.87s Added attachment named '17-cari-widget'
+    t =    74.88s Waiting 10.0s for Cell (First Match) to exist
+    t =    75.88s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    75.89s         Checking existence of `Cell (First Match)`
+    t =    75.89s             Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    77.01s Tap Cell (First Match)
+    t =    77.01s     Wait for com.apple.springboard to idle
+    t =    77.03s     Find the Cell (First Match)
+    t =    77.03s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    78.11s     Check for interrupting elements affecting "MyGold ID" Cell
+    t =    78.20s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    78.94s         Find: Descendants matching predicate identifier == "NotificationShortLookView" OR elementType == 7
+    t =    78.99s     Synthesize event
+    t =    80.98s     Wait for com.apple.springboard to idle
+    t =    90.98s Added attachment named '18-pilih-widget'
+    t =    90.99s Tap Button (First Match)
+    t =    91.00s     Wait for com.apple.springboard to idle
+    t =    91.02s     Find the Button (First Match)
+    t =    91.02s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    91.59s     Check for interrupting elements affecting " Add Widget" Button
+    t =    91.68s         Requesting snapshot of accessibility hierarchy for app with pid 6597
+    t =    92.55s         Find: Descendants matching predicate identifier == "NotificationShortLookView" OR elementType == 7
+    t =    92.57s     Synthesize event
+    t =    97.97s     Wait for com.apple.springboard to idle
+2026-12-26 15:25:04.430338+0000 MyGoldUITests-Runner[15784:76444] [XPCErrors] [C:1] Error received: Connection interrupted.
+    t =   102.12s Unable to monitor event loop
+    t =   108.39s Unable to monitor animations
+    t =   111.42s Pressing Home button
+    t =   131.93s Interface orientation changed to Unknown
+    t =   131.93s Interface orientation changed to Portrait
+    t =   131.94s Interface orientation changed to Portrait
+    t =   150.99s Added attachment named '19-widget-di-layar-utama'
+    t =   151.00s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test7_WidgetDiLayarUtama]' passed (163.567 seconds).
+Test Suite 'AlurUtama' failed at 2026-12-26 15:26:06.077.
+	 Executed 7 tests, with 5 failures (0 unexpected) in 556.095 (556.118) seconds
+Test Suite 'MyGoldUITests.xctest' failed at 2026-12-26 15:26:06.079.
+	 Executed 7 tests, with 5 failures (0 unexpected) in 556.095 (556.122) seconds
+Test Suite 'All tests' failed at 2026-12-26 15:26:06.082.
+	 Executed 7 tests, with 5 failures (0 unexpected) in 556.095 (556.127) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/mygold-demo/mygold-demo/ios/build/hasil.xcresult
+
+Testing started

@@ -1,0 +1,19 @@
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' started.
+/Users/runner/work/mygold-demo/mygold-demo/ios/UITests/AlurUtama.swift:54: error: -[MyGoldUITests.AlurUtama test1_DaftarDanCatat] : failed - Tidak ada hasil dari halaman
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' failed (139.612 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test2_BukaUlangDanLayarLain]' started.
+/Users/runner/work/mygold-demo/mygold-demo/ios/UITests/AlurUtama.swift:47: error: -[MyGoldUITests.AlurUtama test2_BukaUlangDanLayarLain] : XCTAssertFalse failed - GAGAL: Error Domain=WKErrorDomain Code=4 "Terjadi pengecualian JavaScript" UserInfo={WKJavaScriptExceptionLineNumber=0, WKJavaScriptExceptionMessage=Error: Tombol tidak ada: Tambah, WKJavaScriptExceptionColumnNumber=0, NSLocalizedDescription=Terjadi pengecualian JavaScript}
+Test Case '-[MyGoldUITests.AlurUtama test2_BukaUlangDanLayarLain]' failed (40.268 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test3_Bagikan]' started.
+/Users/runner/work/mygold-demo/mygold-demo/ios/UITests/AlurUtama.swift:115: error: -[MyGoldUITests.AlurUtama test3_Bagikan] : XCTAssertTrue failed - Sekolah Anak · 25 g · gambar 300 px, 1523 ms | widget: kosong
+Test Case '-[MyGoldUITests.AlurUtama test3_Bagikan]' failed (75.937 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test4_Pengingat]' started.
+/Users/runner/work/mygold-demo/mygold-demo/ios/UITests/AlurUtama.swift:129: error: -[MyGoldUITests.AlurUtama test4_Pengingat] : XCTAssertTrue failed
+Test Case '-[MyGoldUITests.AlurUtama test4_Pengingat]' failed (67.191 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test5_Kunci]' started.
+/Users/runner/work/mygold-demo/mygold-demo/ios/UITests/AlurUtama.swift:135: error: -[MyGoldUITests.AlurUtama test5_Kunci] : XCTAssertTrue failed - Kunci tidak menyala
+Test Case '-[MyGoldUITests.AlurUtama test5_Kunci]' failed (48.605 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test6_WidgetGaleri]' started.
+Test Case '-[MyGoldUITests.AlurUtama test6_WidgetGaleri]' passed (20.915 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test7_WidgetDiLayarUtama]' started.
+Test Case '-[MyGoldUITests.AlurUtama test7_WidgetDiLayarUtama]' passed (163.567 seconds).

@@ -1,0 +1,12 @@
+warning: All interface orientations must be supported unless the app requires full screen. (in target 'MyGold' from project 'MyGold')
+** BUILD SUCCEEDED **
+build/rilis/Build/Products/Release-iphoneos/MyGold.app/PlugIns/MyGoldWidget.appex
+build/rilis/Build/Products/Release-iphoneos/MyGold.app/PlugIns/MyGoldWidget.appex/PrivacyInfo.xcprivacy
+build/rilis/Build/Products/Release-iphoneos/MyGold.app/PrivacyInfo.xcprivacy
+Array {
+    id
+}
+17.0
+iphoneos26.5
+0
+4.1M	build/rilis/Build/Products/Release-iphoneos/MyGold.app
