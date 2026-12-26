@@ -28,6 +28,9 @@
     label.insertAdjacentHTML('beforeend', ' <span style="text-transform:none;letter-spacing:0;font-weight:500">(boleh dilewati)</span>');
   });
 
+  // Isi yang digulir tidak bertabrakan dengan jam dan baterai
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:30;pointer-events:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)"></div>');
+
   // Info HP untuk formulir masukan
   window.detectDevice = async () => ({ brand: 'Apple', model, system: `iOS ${ios} · layar ${screen.width}×${screen.height} · App Store` });
 

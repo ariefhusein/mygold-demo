@@ -56,7 +56,7 @@ final class AlurUtama: XCTestCase {
     }
 
     func test1_DaftarDanCatat() throws {
-        buka("return ui.screen;")
+        buka("await jeda(8000); return ui.screen;")
         try hasil(); foto("01-layar-depan")
 
         buka("""
@@ -102,12 +102,14 @@ final class AlurUtama: XCTestCase {
     }
 
     func test3_Bagikan() throws {
-        buka("openShareModal(); await jeda(800); return el('share-goal-label').textContent;")
-        XCTAssertTrue(try hasil().contains("Beli Tanah")); foto("09-kartu-bagikan")
-        buka("openShareModal(); await jeda(800); await klik('Simpan Gambar'); await jeda(5000); return el('toast').textContent;")
-        XCTAssertTrue(try hasil().contains("Simpan Gambar"))
-        Thread.sleep(forTimeInterval: 4)
+        buka("openShareModal(); const g = el('share-caricature-img'), t0 = Date.now(); await Promise.race([g.decode(), jeda(40000)]); await jeda(1500); return el('share-goal-label').textContent + ' · gambar ' + g.naturalWidth + ' px, ' + (Date.now() - t0) + ' ms';")
+        let kartu = try hasil(90); foto("09-kartu-bagikan")
+        XCTAssertTrue(kartu.contains("Beli Tanah") && kartu.contains("gambar 480 px"), kartu)
+        buka("openShareModal(); await jeda(800); const t0 = Date.now(); await klik('Simpan Gambar'); while (!el('toast').textContent && Date.now() - t0 < 60000) await jeda(500); return el('toast').textContent + ' ' + (Date.now() - t0) + ' ms';")
+        let bagi = try hasil(110)
+        Thread.sleep(forTimeInterval: 6)
         foto("10-lembar-berbagi")
+        XCTAssertTrue(bagi.contains("Simpan Gambar"), bagi)
     }
 
     func test4_Pengingat() throws {
@@ -161,7 +163,7 @@ final class AlurUtama: XCTestCase {
         papan.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch.tap()
         Thread.sleep(forTimeInterval: 3)
         XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 3)
+        Thread.sleep(forTimeInterval: 15)
         foto("19-widget-di-layar-utama")
     }
 }
