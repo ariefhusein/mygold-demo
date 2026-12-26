@@ -319,6 +319,7 @@
     .fade-in { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     input[type="date"], select { color-scheme: light; }
+    @media (min-width: 340px) { #price-label { white-space: nowrap; } }
     .date-field > span { font-size: 16px; }
     .date-field > input { position: absolute; top: -10px; right: 0; bottom: -10px; left: -10px; width: calc(100% + 10px); height: calc(100% + 20px); opacity: 0; cursor: pointer; }
     .date-field:focus-within { outline: 2px solid var(--accent-green); outline-offset: 4px; border-radius: 8px; }
@@ -1131,8 +1132,8 @@
             </div>
 
             <div class="px-4 py-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-medium text-main" id="price-label" style="white-space:nowrap">Total harga dibayar</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-main" id="price-label">Total harga dibayar</span>
                 <div class="flex items-center gap-1">
                   <span class="text-sm font-semibold text-faint">Rp</span>
                   <input id="input-price" type="text" inputmode="numeric" placeholder="2.300.000" oninput="formatRpInput(this); updatePriceCalc()" style="width:min(128px,30vw)" class="text-right font-bold text-sm text-main bg-transparent focus:outline-none">
