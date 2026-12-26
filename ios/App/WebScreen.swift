@@ -103,6 +103,9 @@ extension WebModel: WKScriptMessageHandlerWithReply {
             case "siap":
                 isReady = true
                 if let screen = pendingScreen { pendingScreen = nil; open(screen: screen) }
+                #if DEBUG
+                runTestScript()
+                #endif
             case "tampilan":
                 isDark = body["gelap"] as? Bool ?? false
             case "getar":
@@ -132,6 +135,23 @@ extension WebModel: WKScriptMessageHandlerWithReply {
             return (nil, error.localizedDescription)
         }
     }
+
+    #if DEBUG
+    /// Pengujian otomatis: menjalankan langkah di halaman, lalu menulis hasilnya ke berkas yang dibaca tes.
+    private func runTestScript() {
+        let env = ProcessInfo.processInfo.environment
+        guard let script = env["UJI_JS"], let path = env["UJI_HASIL"] else { return }
+        Task {
+            var report: String
+            do {
+                let value = try await webView.callAsyncJavaScript(script, contentWorld: .page)
+                let goal = SharedData.goal.map { "\($0.purpose) \($0.ownedGram)/\($0.targetGram)" } ?? "kosong"
+                report = "\(value ?? "") | widget: \(goal)"
+            } catch { report = "GAGAL: \(error)" }
+            try? report.write(toFile: path, atomically: true, encoding: .utf8)
+        }
+    }
+    #endif
 
     private func updateGoal(_ body: [String: Any]) {
         let next: GoalSnapshot? = (body["tujuan"] as? String).map {

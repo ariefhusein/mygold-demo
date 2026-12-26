@@ -12,8 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Mac arm64 lebih cepat tetapi antreannya sering penuh; Intel sebagai cadangan.
-        mac: [macos-26, macos-26-intel]
+        # Mac arm64 (macos-26) lebih cepat, tetapi antreannya sering penuh.
+        mac: [macos-26-intel]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:

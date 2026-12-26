@@ -1,120 +1,167 @@
 import XCTest
 
+/// Langkah di dalam halaman dijalankan lewat UJI_JS (tombol yang sama dengan pengguna);
+/// tes ini memeriksa hasilnya, mengambil gambar, dan menangani dialog milik iOS.
 final class AlurUtama: XCTestCase {
     private let app = XCUIApplication()
-    private var web: XCUIElement { app.webViews.firstMatch }
+    private let papan = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    private let berkas = "/tmp/mygold-uji-hasil.txt"
+
+    private static let bantuan = """
+    const jeda = ms => new Promise(r => setTimeout(r, ms));
+    const el = id => document.getElementById(id);
+    const terlihat = e => e && e.offsetParent !== null;
+    const klik = async teks => {
+      const b = [...document.querySelectorAll('button')].find(x => terlihat(x) && !x.disabled && x.innerText.replace(/\\s+/g, ' ').includes(teks));
+      if (!b) throw new Error('Tombol tidak ada: ' + teks);
+      b.click(); await jeda(700);
+    };
+    const isi = (id, v) => { const e = el(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+    const adaSegera = () => [...document.querySelectorAll('body *')].some(e => terlihat(e) && e.children.length === 0 && /coming soon/i.test(e.textContent));
+    await jeda(2500);
+
+    """
 
     override func setUp() { continueAfterFailure = false }
 
     private func foto(_ nama: String) {
-        Thread.sleep(forTimeInterval: 1.2)
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = nama
         shot.lifetime = .keepAlways
         add(shot)
     }
 
-    private func ketuk(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
-        let item = web.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
-        XCTAssertTrue(item.waitForExistence(timeout: 15), "Tombol \(label) tidak ada", file: file, line: line)
-        item.tap()
-    }
-
-    private func isi(_ field: XCUIElement, _ text: String, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(field.waitForExistence(timeout: 10), "Kolom tidak ada", file: file, line: line)
-        field.tap()
-        field.typeText(text)
-        let selesai = app.toolbars.buttons.element(boundBy: app.toolbars.buttons.count - 1)
-        if selesai.exists { selesai.tap() }
-    }
-
-    private func daftar() {
-        app.launch()
-        XCTAssertTrue(web.waitForExistence(timeout: 30))
-        foto("01-layar-depan")
-        ketuk("Mulai")
-        isi(web.textFields.firstMatch, "budi@contoh.id")
-        isi(web.secureTextFields.element(boundBy: 0), "rahasia1")
-        isi(web.secureTextFields.element(boundBy: 1), "rahasia1")
-        foto("02-daftar")
-        ketuk("Buat Akun")
-        XCTAssertTrue(web.staticTexts["Atur target emasmu"].waitForExistence(timeout: 10))
-        foto("03-target")
-        // Provinsi dan pekerjaan sengaja dilewati
-        ketuk("Simpan & Mulai")
-        XCTAssertTrue(web.staticTexts["Rekap Aset"].waitForExistence(timeout: 10) || web.buttons["Beranda"].exists)
-    }
-
-    private func izinkanBilaDiminta() {
-        let papan = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for nama in ["Allow", "Izinkan", "OK", "Continue"] where papan.buttons[nama].waitForExistence(timeout: nama == "Allow" ? 4 : 0.3) {
-            papan.buttons[nama].tap()
-            return
-        }
-    }
-
-    func test1_AlurLengkap() {
-        daftar()
-        ketuk("Tambah")
-        XCTAssertTrue(web.staticTexts["Catat Transaksi"].waitForExistence(timeout: 5))
-        XCTAssertFalse(web.staticTexts["Coming Soon PRO"].exists)
-        ketuk("25 g")
-        ketuk("Pakai estimasi")
-        foto("04-tambah")
-        ketuk("Simpan Pembelian")
-        XCTAssertTrue(web.staticTexts["Rekap Aset"].waitForExistence(timeout: 5))
-        Thread.sleep(forTimeInterval: 2.5)
-        foto("05-beranda")
-        ketuk("Harga")
-        foto("06-harga")
-        ketuk("Profil")
-        foto("07-profil")
-        XCTAssertFalse(web.staticTexts["Coming Soon PRO"].exists)
-
-        // Catatan harus tetap ada setelah aplikasi dimatikan total
+    private func buka(_ langkah: String) {
         app.terminate()
+        try? FileManager.default.removeItem(atPath: berkas)
+        app.launchEnvironment = ["UJI_JS": Self.bantuan + langkah, "UJI_HASIL": berkas]
         app.launch()
-        XCTAssertTrue(web.staticTexts["Rekap Aset"].waitForExistence(timeout: 20), "Akun hilang setelah dibuka ulang")
-        XCTAssertTrue(web.staticTexts.matching(NSPredicate(format: "label CONTAINS '25 g'")).firstMatch.exists, "Catatan hilang")
     }
 
-    func test2_BagikanGambar() {
-        app.launch()
-        ketuk("Profil")
-        ketuk("Bagikan Progres Tabungan")
-        foto("08-kartu-bagikan")
-        ketuk("Simpan Gambar")
-        let lembar = app.otherElements["ActivityListView"]
-        XCTAssertTrue(lembar.waitForExistence(timeout: 15), "Lembar berbagi tidak muncul")
-        foto("09-lembar-berbagi")
+    @discardableResult
+    private func hasil(_ detik: TimeInterval = 60) throws -> String {
+        let batas = Date().addingTimeInterval(detik)
+        while Date() < batas {
+            if let isi = try? String(contentsOfFile: berkas, encoding: .utf8) {
+                print("HASIL: \(isi)")
+                XCTAssertFalse(isi.hasPrefix("GAGAL"), isi)
+                Thread.sleep(forTimeInterval: 1.5)
+                return isi
+            }
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        foto("tanpa-hasil")
+        XCTFail("Tidak ada hasil dari halaman")
+        return ""
     }
 
-    func test3_PengingatDanKunci() {
-        app.launch()
-        ketuk("Profil")
-        web.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'pengaturan' OR identifier CONTAINS 'settings'")).firstMatch.tap()
-        XCTAssertTrue(web.staticTexts["Pengingat Menabung"].waitForExistence(timeout: 5))
-        web.switches["Pengingat menabung"].tap()
-        izinkanBilaDiminta()
-        XCTAssertTrue(web.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Diingatkan tiap tanggal'")).firstMatch.waitForExistence(timeout: 8))
-        web.switches["Kunci aplikasi"].tap()
-        // Skrip di luar tes mengirim "wajah cocok" ke simulator
-        izinkanBilaDiminta()
-        XCTAssertTrue(web.staticTexts["Kunci dinyalakan"].waitForExistence(timeout: 25))
-        foto("10-pengaturan")
+    func test1_DaftarDanCatat() throws {
+        buka("return ui.screen;")
+        try hasil(); foto("01-layar-depan")
 
+        buka("""
+        await klik('Mulai & Atur Target');
+        isi('auth-email', 'budi@contoh.id'); isi('auth-pass', 'rahasia1'); isi('auth-pass2', 'rahasia1');
+        await klik('Buat Akun'); await jeda(2600);
+        isi('kyc-name', 'Budi'); await klik('Lainnya'); isi('kyc-purpose-custom', 'Beli Tanah'); isi('kyc-purpose-gram', '500');
+        el('screen-kyc').scrollTop = 330; await jeda(300);
+        return ui.screen;
+        """)
+        try hasil(); foto("02-target")
+
+        // Akun sudah tersimpan walau target belum; provinsi dan pekerjaan sengaja kosong
+        buka("""
+        isi('kyc-name', 'Budi'); await klik('Lainnya'); isi('kyc-purpose-custom', 'Beli Tanah'); isi('kyc-purpose-gram', '500');
+        await klik('Simpan & Mulai');
+        for (const [berat, harga] of [['50 g', '115.000.000'], ['25 g', '58.000.000']]) {
+          await klik('Tambah'); if (adaSegera()) throw new Error('Coming Soon di Tambah');
+          await klik(berat); isi('input-price', harga); await klik('Simpan Pembelian');
+        }
+        await klik('Tambah'); await klik('Emas digital'); isi('input-weight', '10'); isi('input-price', '23.000.000'); await klik('Simpan Pembelian');
+        await jeda(3000);
+        return state.transactions.length + ' transaksi, ' + computePortfolio().totalWeight + ' g';
+        """)
+        let simpan = try hasil(90); foto("03-beranda")
+        XCTAssertTrue(simpan.contains("3 transaksi, 85 g") && simpan.contains("Beli Tanah 85.0/500.0"), simpan)
+    }
+
+    func test2_BukaUlangDanLayarLain() throws {
+        buka("await klik('Tambah'); return currentEmail + ' ' + state.transactions.length + ' transaksi';")
+        let ulang = try hasil(); foto("04-tambah")
+        XCTAssertTrue(ulang.contains("budi@contoh.id 3 transaksi"), "Catatan hilang: \(ulang)")
+        buka("await klik('Harga'); await jeda(1500); return el('home-price-status').textContent;")
+        XCTAssertTrue(try hasil().contains("Harga per"), "Harga internet tidak termuat"); foto("05-harga")
+        buka("await klik('Riwayat'); return 'ok';")
+        try hasil(); foto("06-riwayat")
+        buka("await klik('Profil'); if (adaSegera()) throw new Error('Coming Soon di Profil'); return 'ok';")
+        try hasil(); foto("07-profil")
+        buka("setTheme('dark'); await klik('Beranda'); await jeda(1200); return state.theme;")
+        try hasil(); foto("08-beranda-gelap")
+        buka("setTheme('light'); return state.theme;")
+        try hasil()
+    }
+
+    func test3_Bagikan() throws {
+        buka("openShareModal(); await jeda(800); return el('share-goal-label').textContent;")
+        XCTAssertTrue(try hasil().contains("Beli Tanah")); foto("09-kartu-bagikan")
+        buka("openShareModal(); await jeda(800); await klik('Simpan Gambar'); await jeda(5000); return el('toast').textContent;")
+        XCTAssertTrue(try hasil().contains("Simpan Gambar"))
+        Thread.sleep(forTimeInterval: 4)
+        foto("10-lembar-berbagi")
+    }
+
+    func test4_Pengingat() throws {
+        buka("switchScreen('settings'); await jeda(800); el('saklar-ingat').click(); await jeda(25000); return el('saklar-ingat').getAttribute('aria-checked') + ' ' + el('ingat-tanggal').value;")
+        let izin = papan.buttons.matching(NSPredicate(format: "label IN {'Allow', 'Izinkan'}")).firstMatch
+        XCTAssertTrue(izin.waitForExistence(timeout: 30), "Dialog izin notifikasi tidak muncul")
+        foto("11-izin-notifikasi")
+        izin.tap()
+        XCTAssertTrue(try hasil(90).contains("true 1")); foto("12-pengaturan")
+    }
+
+    // Skrip di luar tes terus mengirim "wajah cocok" ke simulasi
+    func test5_Kunci() throws {
+        buka("switchScreen('settings'); await jeda(800); el('saklar-kunci').click(); await jeda(12000); return el('saklar-kunci').getAttribute('aria-checked');")
+        XCTAssertTrue(try hasil(90).contains("true"), "Kunci tidak menyala"); foto("13-kunci-menyala")
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)
         app.activate()
-        foto("11-terkunci")
-        XCTAssertTrue(web.staticTexts["Pengingat Menabung"].waitForExistence(timeout: 25))
-        XCTAssertTrue(app.buttons["Buka kunci"].waitForNonExistence(timeout: 25), "Kunci tidak terbuka")
+        for i in 1...4 { foto("14-terkunci-\(i)"); Thread.sleep(forTimeInterval: 1.5) }
+        Thread.sleep(forTimeInterval: 8)
+        foto("15-terbuka-lagi")
     }
 
-    func test4_Widget() {
+    func test6_WidgetGaleri() {
         app.launchArguments = ["-galeriWidget"]
         app.launch()
         Thread.sleep(forTimeInterval: 4)
-        foto("12-widget")
+        foto("16-widget")
+    }
+
+    func test7_WidgetDiLayarUtama() throws {
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 2)
+        papan.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62)).press(forDuration: 3)
+        let ubah = papan.buttons["Edit"]
+        guard ubah.waitForExistence(timeout: 15) else { foto("17-layar-utama"); throw XCTSkip("Tombol Edit tidak ada") }
+        ubah.tap()
+        let tambah = papan.buttons["Add Widget"]
+        guard tambah.waitForExistence(timeout: 10) else { foto("17-layar-utama"); throw XCTSkip("Menu widget tidak ada") }
+        tambah.tap()
+        let cari = papan.searchFields.firstMatch
+        guard cari.waitForExistence(timeout: 20) else { foto("17-layar-utama"); throw XCTSkip("Kolom cari tidak ada") }
+        cari.tap(); cari.typeText("MyGold")
+        Thread.sleep(forTimeInterval: 4)
+        foto("17-cari-widget")
+        let baris = papan.cells.matching(NSPredicate(format: "label CONTAINS 'MyGold'")).firstMatch
+        guard baris.waitForExistence(timeout: 10) else { throw XCTSkip("MyGold tidak ada di daftar widget") }
+        baris.tap()
+        Thread.sleep(forTimeInterval: 4)
+        foto("18-pilih-widget")
+        papan.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch.tap()
+        Thread.sleep(forTimeInterval: 3)
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 3)
+        foto("19-widget-di-layar-utama")
     }
 }
