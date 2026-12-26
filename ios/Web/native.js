@@ -36,6 +36,19 @@
   infoAkun.innerHTML = infoAkun.innerHTML.replace('lokal di browser', 'di dalam iPhone');
   $('feedback-model').placeholder = 'Tipe iPhone, contoh: iPhone 15';
 
+  // Akun tersimpan mempersingkat isian email; kata sandinya tetap diminta
+  const bukaLangsung = window.quickSwitchAccount;
+  window.quickSwitchAccount = email => {
+    const akun = getAccounts()[email];
+    if (!akun?.passHash) { bukaLangsung(email); return; }
+    setAuthMode('login');
+    showAuthError('');
+    $('auth-email').value = email;
+    $('auth-pass').value = '';
+    $('auth-pass').focus();
+    showToast('Masukkan kata sandi akun ini');
+  };
+
   // Isi yang digulir tidak bertabrakan dengan jam dan baterai
   document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:30;pointer-events:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)"></div>');
 

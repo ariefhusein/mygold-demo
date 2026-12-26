@@ -95,6 +95,14 @@ final class AlurUtama: XCTestCase {
         try hasil(); foto("06-riwayat")
         buka("await klik('Profil'); if (adaSegera()) throw new Error('Coming Soon di Profil'); return 'ok';")
         try hasil(); foto("07-profil")
+        buka("""
+        logoutAccount(); await jeda(500);
+        await klik('budi@contoh.id'); if (currentEmail || ui.screen !== 'auth') throw new Error('Akun terbuka tanpa kata sandi');
+        isi('auth-pass', 'salah123'); submitEmailAuth(); if (currentEmail) throw new Error('Kata sandi salah diterima');
+        isi('auth-pass', 'rahasia1'); submitEmailAuth(); await jeda(700);
+        return currentEmail + ' ' + ui.screen + ' ' + state.transactions.length;
+        """)
+        XCTAssertTrue(try hasil().contains("budi@contoh.id beranda 3"))
         buka("setTheme('dark'); await klik('Beranda'); await jeda(1200); return state.theme;")
         try hasil(); foto("08-beranda-gelap")
         buka("setTheme('light'); return state.theme;")
