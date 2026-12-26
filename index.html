@@ -1698,6 +1698,8 @@
         lastTouchEnd = now;
       }, { passive: false });
     })();
+    // Aplikasi iPhone (folder ios/) memuat halaman ini dari dalam HP; tambahannya ada di ios/Web/native.js
+    const IN_IOS_APP = Boolean(window.MyGoldNative);
     const STORAGE_KEY = 'mygold_pwa_state_v4';
     const ACCOUNTS_KEY = 'mygold_accounts_v1';
     const ACTIVE_EMAIL_KEY = 'mygold_active_email_v1';
@@ -2563,7 +2565,7 @@
       if (!userIdVal) { showToast('Isi User ID dulu ya'); document.getElementById('kyc-userid').focus(); return; }
 
       const prov = document.getElementById('kyc-province').value;
-      if (!prov) { showToast('Pilih lokasi provinsi dulu ya'); document.getElementById('kyc-province').focus(); return; }
+      if (!prov && !IN_IOS_APP) { showToast('Pilih lokasi provinsi dulu ya'); document.getElementById('kyc-province').focus(); return; }
       let locDisplay = prov;
       const overseas = document.getElementById('kyc-overseas').value.trim();
       if (prov === 'Luar Negeri') {
@@ -2572,7 +2574,7 @@
       }
 
       const jobSel = document.getElementById('kyc-job').value;
-      if (!jobSel) { showToast('Pilih pekerjaan dulu ya'); document.getElementById('kyc-job').focus(); return; }
+      if (!jobSel && !IN_IOS_APP) { showToast('Pilih pekerjaan dulu ya'); document.getElementById('kyc-job').focus(); return; }
       const jobCustom = document.getElementById('kyc-job-custom').value.trim();
       if (jobSel === 'Lainnya' && !jobCustom) { showToast('Ketik pekerjaan kamu dulu ya'); document.getElementById('kyc-job-custom').focus(); return; }
 
@@ -3017,7 +3019,7 @@
         ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillStyle = '#CBD5E1';
         ctx.font = `500 16px ${fontFamily}`;
-        ctx.fillText('Segera di', x + 56, 1213);
+        ctx.fillText(IN_IOS_APP ? 'Unduh di' : 'Segera di', x + 56, 1213);
         ctx.fillStyle = '#FFFFFF';
         ctx.font = `700 23px ${fontFamily}`;
         ctx.fillText(title, x + 56, 1239);
@@ -3032,8 +3034,12 @@
         });
         ctx.restore();
       };
-      drawBadge(W / 2 - 246, 'App Store');
-      drawBadge(W / 2 + 14, 'Google Play');
+      if (IN_IOS_APP) {
+        drawBadge(W / 2 - 116, 'App Store');
+      } else {
+        drawBadge(W / 2 - 246, 'App Store');
+        drawBadge(W / 2 + 14, 'Google Play');
+      }
 
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Gambar kosong');

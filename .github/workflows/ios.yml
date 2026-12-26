@@ -1,0 +1,49 @@
+name: Aplikasi iPhone
+on:
+  push:
+    branches: [ios]
+permissions:
+  contents: write
+concurrency:
+  group: ios
+  cancel-in-progress: true
+jobs:
+  uji:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Siapkan proyek
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          ios/siapkan.sh
+      - name: Nyalakan iPhone simulasi
+        run: |
+          xcrun simctl list devices available | grep iPhone
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          echo "SIM=$ID" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl spawn "$ID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+          xcrun simctl spawn "$ID" notifyutil -p com.apple.BiometricKit.enrollmentChanged
+          xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100
+      - name: Bangun
+        run: |
+          cd ios
+          set -o pipefail
+          xcodebuild build-for-testing -project MyGold.xcodeproj -scheme MyGold -destination "id=$SIM" -derivedDataPath build/dd | grep -E "error|warning: |BUILD|Compiling" | tee build/bangun.txt
+      - name: Uji
+        run: |
+          cd ios
+          (while true; do xcrun simctl spawn "$SIM" notifyutil -p com.apple.BiometricKit_Sim.pearl.match >/dev/null 2>&1; sleep 3; done) &
+          set -o pipefail
+          xcodebuild test-without-building -project MyGold.xcodeproj -scheme MyGold -destination "id=$SIM" -derivedDataPath build/dd -resultBundlePath build/hasil.xcresult -parallel-testing-enabled NO | tee build/uji-penuh.txt | grep -E "error|Test Case|TEST" | tee build/uji.txt
+      - name: Simpan hasil
+        if: always()
+        run: |
+          mkdir -p /tmp/hasil && cp ios/build/*.txt /tmp/hasil/ || true
+          xcrun xcresulttool export attachments --path ios/build/hasil.xcresult --output-path /tmp/hasil/gambar || true
+          tail -c 200000 /tmp/hasil/uji-penuh.txt > /tmp/hasil/u && mv /tmp/hasil/u /tmp/hasil/uji-penuh.txt || true
+          cd /tmp/hasil && git init -q -b ios-hasil && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Hasil uji $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ios-hasil
