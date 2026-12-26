@@ -953,7 +953,7 @@
     <!-- ONBOARDING STEP 2: KYC & TARGET -->
     <section id="screen-kyc" class="hidden screen-z flex-1 flex flex-col px-5 safe-top pb-6 overflow-y-auto no-scrollbar fade-in">
       <div class="flex items-center justify-between pt-2 pb-3">
-        <button onclick="cancelKyc()" class="w-9 h-9 rounded-full card flex items-center justify-center text-muted">
+        <button onclick="cancelKyc()" aria-label="Kembali" class="w-9 h-9 rounded-full card flex items-center justify-center text-muted">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
         <span class="text-[11px] font-bold tracking-wider uppercase text-muted" data-i18n="kyc_header">Profil &amp; Target</span>
@@ -1050,7 +1050,7 @@
           <h1 id="user-name-display" class="text-xl font-extrabold text-main tracking-tight truncate">Arief</h1>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button onclick="openShareModal()" title="Bagikan Progres Tabungan" class="w-9 h-9 rounded-full card flex items-center justify-center c-green">
+          <button onclick="openShareModal()" title="Bagikan Progres Tabungan" aria-label="Bagikan progres tabungan" class="w-9 h-9 rounded-full card flex items-center justify-center c-green">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>
           </button>
           <button onclick="togglePrivacy()" aria-label="Sembunyikan saldo" class="w-9 h-9 rounded-full card flex items-center justify-center text-muted">
@@ -1165,9 +1165,9 @@
             <div class="px-4 py-3 flex items-center justify-between" id="qty-row">
               <span class="text-sm font-medium text-main" data-i18n="lbl_qty">Jumlah keping</span>
               <div class="flex items-center gap-2.5">
-                <button onclick="changeQty(-1)" class="w-7 h-7 rounded-lg subtle-bg border border-theme text-main font-bold">−</button>
+                <button onclick="changeQty(-1)" aria-label="Kurangi keping" class="w-7 h-7 rounded-lg subtle-bg border border-theme text-main font-bold">−</button>
                 <span id="input-qty" class="w-5 text-center font-bold text-sm text-main">1</span>
-                <button onclick="changeQty(1)" class="w-7 h-7 rounded-lg subtle-bg border border-theme text-main font-bold">+</button>
+                <button onclick="changeQty(1)" aria-label="Tambah keping" class="w-7 h-7 rounded-lg subtle-bg border border-theme text-main font-bold">+</button>
               </div>
             </div>
 
@@ -1482,7 +1482,7 @@
 
           <button onclick="openResetModal()" class="w-full px-4 py-3.5 flex items-center justify-between text-left">
             <div>
-              <p class="text-sm font-semibold c-red">Hapus Semua Data</p>
+              <p class="text-sm font-semibold c-red">Hapus Akun &amp; Semua Data</p>
               <p class="text-[11px] text-muted">Hapus akun, foto, dan catatan dari HP ini</p>
             </div>
             <svg class="w-4 h-4 c-red shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
@@ -1498,7 +1498,7 @@
     <!-- SETTINGS -->
     <section id="screen-settings" class="hidden screen-z flex-1 flex flex-col overflow-y-auto no-scrollbar safe-top pb-6 fade-in">
       <div class="px-5 pt-2 pb-3 flex items-center gap-3">
-        <button onclick="switchScreen('profil')" class="w-9 h-9 rounded-full card flex items-center justify-center text-muted">
+        <button onclick="switchScreen('profil')" aria-label="Kembali ke Profil" class="w-9 h-9 rounded-full card flex items-center justify-center text-muted">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
         <h1 class="text-2xl font-extrabold text-main tracking-tight" data-i18n="set_title">Pengaturan</h1>
@@ -1528,7 +1528,7 @@
             <p class="text-sm font-bold text-main">Sembunyikan Saldo</p>
             <p class="text-xs text-muted">Samarkan nominal di Beranda, Riwayat, dan Profil</p>
           </div>
-          <button onclick="togglePrivacy()" id="privacy-switch" class="w-11 h-6 rounded-full subtle-bg border border-theme relative transition">
+          <button onclick="togglePrivacy()" id="privacy-switch" role="switch" aria-checked="false" aria-label="Sembunyikan saldo" class="w-11 h-6 rounded-full subtle-bg border border-theme relative transition">
             <span id="privacy-knob" class="w-4 h-4 rounded-full bg-white shadow absolute top-0.5 left-0.5 transition"></span>
           </button>
         </div>
@@ -1678,14 +1678,14 @@
             <h3 class="text-base font-extrabold text-main">Masukan &amp; Usul Fitur</h3>
             <p class="text-[11px] text-muted mt-0.5">Ide kamu membantu MyGold ID makin nyaman dipakai.</p>
           </div>
-          <button onclick="closeFeedbackModal()" class="w-8 h-8 rounded-full subtle-bg flex items-center justify-center text-muted text-sm font-bold">✕</button>
+          <button onclick="closeFeedbackModal()" aria-label="Tutup" class="w-8 h-8 rounded-full subtle-bg flex items-center justify-center text-muted text-sm font-bold">✕</button>
         </div>
         <div class="grid grid-cols-3 gap-1.5">
           <button type="button" id="fb-cat-fitur" onclick="setFeedbackCat('Usul Fitur')" class="py-1.5 rounded-xl text-[11px] font-bold bg-green-soft c-green border border-theme">Usul Fitur</button>
           <button type="button" id="fb-cat-bug" onclick="setFeedbackCat('Lapor Bug')" class="py-1.5 rounded-xl text-[11px] font-semibold subtle-bg text-muted border border-theme">Lapor Bug</button>
           <button type="button" id="fb-cat-lain" onclick="setFeedbackCat('Lainnya')" class="py-1.5 rounded-xl text-[11px] font-semibold subtle-bg text-muted border border-theme">Lainnya</button>
         </div>
-        <textarea id="feedback-text" rows="4" placeholder="Tulis ide fitur atau masukan kamu di sini..." class="w-full p-3 rounded-2xl subtle-bg border border-theme text-sm text-main focus:outline-none resize-none"></textarea>
+        <textarea id="feedback-text" aria-label="Isi masukan" rows="4" placeholder="Tulis ide fitur atau masukan kamu di sini..." class="w-full p-3 rounded-2xl subtle-bg border border-theme text-sm text-main focus:outline-none resize-none"></textarea>
         <input id="feedback-model" type="text" maxlength="60" placeholder="Tipe HP, contoh: iPhone 15 atau Galaxy A54" aria-label="Tipe HP" class="w-full p-3 rounded-2xl subtle-bg border border-theme text-sm text-main focus:outline-none">
         <p id="feedback-sender" class="text-[11px] text-muted" style="overflow-wrap:anywhere"></p>
         <div class="flex gap-2">
@@ -2385,13 +2385,14 @@
       else if (h >= 15 && h < 18) g = state.lang === 'en' ? 'Good afternoon,' : 'Selamat sore,';
       document.getElementById('greeting-text').textContent = g;
       const nameEl = document.getElementById('user-name-display');
-      nameEl.textContent = state.userName || 'Arief';
+      nameEl.textContent = state.userName || 'Pengguna';
       nameEl.style.fontSize = nameEl.textContent.length > 16 ? '16px' : ''; // nama panjang dikecilkan dulu sebelum dipotong
-      document.getElementById('profile-name-card').textContent = state.userName || 'Arief';
+      document.getElementById('profile-name-card').textContent = state.userName || 'Pengguna';
       renderUserAvatar();
       const knob = document.getElementById('privacy-knob');
       const sw = document.getElementById('privacy-switch');
       if (knob && sw) {
+        sw.setAttribute('aria-checked', String(Boolean(state.hideBalance)));
         sw.style.background = state.hideBalance ? 'var(--accent-green)' : 'var(--bg-subtle)';
         knob.style.transform = state.hideBalance ? 'translateX(20px)' : 'translateX(0)';
       }
@@ -4441,6 +4442,14 @@
     if (currentEmail && !state.seenOnboarding) openKycScreen(false);
     else switchScreen(currentEmail ? 'beranda' : 'onboarding');
     setupAndroidBack();
+    // Pembaca layar (VoiceOver, TalkBack): kolom tanpa nama memakai tulisan judul di dekatnya
+    document.querySelectorAll('input, select, textarea').forEach(field => {
+      if (field.getAttribute('aria-label') || field.labels?.length) return;
+      let box = field.parentElement, title = null;
+      for (let i = 0; i < 3 && box && !title; i++, box = box.parentElement) title = box.querySelector('label, [data-i18n^="lbl_"], span.text-sm');
+      const text = title?.textContent.trim() || field.placeholder;
+      if (text) field.setAttribute('aria-label', text);
+    });
     fetchLivePrices();
     // Pembaruan aplikasi: versi baru dimuat saat aplikasi baru dibuka kembali, tidak pernah saat pengguna sedang mengisi formulir
     let swReg = null, updateReady = false, resumedAt = 0;
