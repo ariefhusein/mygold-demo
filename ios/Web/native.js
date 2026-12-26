@@ -73,6 +73,15 @@
 
   window.bukaDariWidget = name => { if (currentEmail && state.seenOnboarding) switchScreen(name); };
 
+  // iOS kadang mengosongkan kanvas di tengah animasi; skalanya ikut hilang dan grafik tergambar sepertiga ukuran.
+  Chart.register({
+    id: 'jagaSkala',
+    beforeDraw(chart) {
+      const skala = chart.currentDevicePixelRatio;
+      if (chart.ctx.getTransform().a !== skala) chart.ctx.setTransform(skala, 0, 0, skala, 0, 0);
+    }
+  });
+
   // Pengaturan: kunci dan pengingat
   const jamPilihan = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${String(h).padStart(2, '0')}.00</option>`).join('');
   const tanggalPilihan = Array.from({ length: 28 }, (_, i) => `<option value="${i + 1}">Tanggal ${i + 1}</option>`).join('');
@@ -123,7 +132,7 @@
   $('saklar-kunci').onclick = async () => {
     const mau = !nyala('saklar-kunci');
     const berhasil = await post('kunci', { nyala: mau });
-    if (berhasil) showToast(mau ? 'Kunci dinyalakan' : 'Kunci dimatikan');
+    showToast(berhasil ? (mau ? 'Kunci dinyalakan' : 'Kunci dimatikan') : (mau ? 'Kunci belum menyala' : 'Kunci masih menyala'));
     await muatPengaturan();
   };
   async function simpanPengingat(mau) {

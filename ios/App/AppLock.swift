@@ -7,6 +7,9 @@ final class AppLock: ObservableObject {
     @Published private(set) var isLocked: Bool
     @Published private(set) var isEnabled: Bool
     private var isAuthenticating = false
+    #if DEBUG
+    static var lastError = "tidak ada"
+    #endif
 
     init() {
         let enabled = UserDefaults.standard.bool(forKey: "kunciAktif")
@@ -51,6 +54,13 @@ final class AppLock: ObservableObject {
         defer { isAuthenticating = false }
         let context = LAContext()
         context.localizedCancelTitle = "Batal"
-        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
+        do {
+            return try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)
+        } catch {
+            #if DEBUG
+            Self.lastError = "\(error)"
+            #endif
+            return false
+        }
     }
 }

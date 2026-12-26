@@ -150,7 +150,7 @@ extension WebModel: WKScriptMessageHandlerWithReply {
             do {
                 let value = try await webView.callAsyncJavaScript(script, contentWorld: .page)
                 let goal = SharedData.goal.map { "\($0.purpose) \($0.ownedGram)/\($0.targetGram)" } ?? "kosong"
-                report = "\(value ?? "") | widget: \(goal)"
+                report = "\(value ?? "") | widget: \(goal) | galat kunci: \(AppLock.lastError)"
             } catch { report = "GAGAL: \(error)" }
             // Mesin uji bisa lambat menggambar; tunggu dua bingkai supaya tangkapan layar tidak kosong.
             _ = try? await webView.callAsyncJavaScript("await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise(r => setTimeout(r, 30000))])", contentWorld: .page)

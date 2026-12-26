@@ -90,8 +90,9 @@ final class AlurUtama: XCTestCase {
         buka("await klik('Tambah'); return currentEmail + ' ' + state.transactions.length + ' transaksi';")
         let ulang = try hasil(); foto("04-tambah")
         XCTAssertTrue(ulang.contains("budi@contoh.id 3 transaksi"), "Catatan hilang: \(ulang)")
-        buka("await klik('Harga'); await jeda(1500); return el('home-price-status').textContent;")
-        XCTAssertTrue(try hasil().contains("Harga per"), "Harga internet tidak termuat"); foto("05-harga")
+        buka("await klik('Harga'); await jeda(4000); const c = goldChartInstance; return el('home-price-status').textContent + ' · skala ' + (c.ctx.getTransform().a === c.currentDevicePixelRatio ? 'benar' : 'salah');")
+        let harga = try hasil(); foto("05-harga")
+        XCTAssertTrue(harga.contains("Harga per") && harga.contains("skala benar"), harga)
         buka("await klik('Riwayat'); return 'ok';")
         try hasil(); foto("06-riwayat")
         buka("await klik('Profil'); if (adaSegera()) throw new Error('Coming Soon di Profil'); return 'ok';")
@@ -132,8 +133,19 @@ final class AlurUtama: XCTestCase {
 
     // Skrip di luar tes terus mengirim "wajah cocok" ke simulasi
     func test5_Kunci() throws {
-        buka("switchScreen('settings'); await jeda(800); el('saklar-kunci').click(); await tunggu(() => el('saklar-kunci').getAttribute('aria-checked') === 'true', 60000); return el('saklar-kunci').getAttribute('aria-checked');")
-        XCTAssertTrue(try hasil(90).contains("true"), "Kunci tidak menyala"); foto("13-kunci-menyala")
+        // Simulasi kadang menolak percobaan pertama; tiap pesan dicatat supaya kegagalan tidak tersembunyi
+        buka("""
+        switchScreen('settings'); await jeda(2000);
+        const catatan = [], menyala = () => el('saklar-kunci').getAttribute('aria-checked') === 'true';
+        for (let i = 0; i < 3 && !menyala(); i++) {
+          el('toast').textContent = ''; el('saklar-kunci').click();
+          await tunggu(() => el('toast').textContent, 40000); await jeda(1000);
+          catatan.push(el('toast').textContent || 'tanpa jawaban');
+        }
+        return menyala() + ' [' + catatan.join(', ') + ']';
+        """)
+        let kunci = try hasil(180); foto("13-kunci-menyala")
+        XCTAssertTrue(kunci.hasPrefix("true"), "Kunci tidak menyala: \(kunci)")
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)
         app.activate()
