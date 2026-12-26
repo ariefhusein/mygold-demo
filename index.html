@@ -359,6 +359,8 @@
       overflow-y: auto;
     }
     @media (max-height: 640px) { .ob-vault-hero { zoom: 0.7; } }
+    /* Hiasan yang keluar layar tidak boleh membuat layarnya bergeser ke samping saat kolom isian dipilih. */
+    .ob-vault-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
     .ob-vault-mesh {
       position: absolute;
       inset: 0;
@@ -767,9 +769,11 @@
 
     <!-- AUTH SCREEN: LOGIN / SIGN UP (MULTI-AKUN) -->
     <section id="screen-auth" class="hidden screen-z flex-1 flex flex-col justify-between px-5 safe-top pb-7 no-scrollbar fade-in">
-      <div class="ob-vault-mesh"></div>
-      <div class="ob-vault-line"></div>
-      <div class="ob-vault-line gold"></div>
+      <div class="ob-vault-clip">
+        <div class="ob-vault-mesh"></div>
+        <div class="ob-vault-line"></div>
+        <div class="ob-vault-line gold"></div>
+      </div>
 
       <div class="relative z-10 pt-3">
         <div class="flex items-center justify-between">
@@ -842,9 +846,11 @@
 
     <!-- ONBOARDING STEP 1: WELCOME (PILIHAN 1 · DARK NEON VAULT) -->
     <section id="screen-onboarding" class="hidden screen-z flex-1 flex flex-col justify-between px-6 safe-top safe-bottom overflow-y-auto no-scrollbar fade-in">
-      <div class="ob-vault-mesh"></div>
-      <div class="ob-vault-line"></div>
-      <div class="ob-vault-line gold"></div>
+      <div class="ob-vault-clip">
+        <div class="ob-vault-mesh"></div>
+        <div class="ob-vault-line"></div>
+        <div class="ob-vault-line gold"></div>
+      </div>
 
       <div class="relative z-10 flex items-center justify-between pt-2">
         <div class="flex items-center gap-2.5">
