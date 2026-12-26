@@ -38,6 +38,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleURLTypes: [{ CFBundleURLName: mygoldid, CFBundleURLSchemes: [mygoldid] }]
         UILaunchScreen: { UIColorName: LaunchBackground }
+        UIRequiresFullScreen: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         NSFaceIDUsageDescription: Face ID dipakai untuk membuka catatan emasmu.

@@ -18,6 +18,7 @@ final class AlurUtama: XCTestCase {
     };
     const isi = (id, v) => { const e = el(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
     const adaSegera = () => [...document.querySelectorAll('body *')].some(e => terlihat(e) && e.children.length === 0 && /coming soon/i.test(e.textContent));
+    const tunggu = async (cek, ms) => { const t0 = Date.now(); while (!cek() && Date.now() - t0 < ms) await jeda(300); };
     await jeda(2500);
 
     """
@@ -39,7 +40,7 @@ final class AlurUtama: XCTestCase {
     }
 
     @discardableResult
-    private func hasil(_ detik: TimeInterval = 60) throws -> String {
+    private func hasil(_ detik: TimeInterval = 120) throws -> String {
         let batas = Date().addingTimeInterval(detik)
         while Date() < batas {
             if let isi = try? String(contentsOfFile: berkas, encoding: .utf8) {
@@ -81,7 +82,7 @@ final class AlurUtama: XCTestCase {
         await jeda(3000);
         return state.transactions.length + ' transaksi, ' + computePortfolio().totalWeight + ' g';
         """)
-        let simpan = try hasil(90); foto("03-beranda")
+        let simpan = try hasil(150); foto("03-beranda")
         XCTAssertTrue(simpan.contains("3 transaksi, 85 g") && simpan.contains("Beli Tanah 85.0/500.0"), simpan)
     }
 
@@ -111,27 +112,27 @@ final class AlurUtama: XCTestCase {
 
     func test3_Bagikan() throws {
         buka("openShareModal(); const g = el('share-caricature-img'), t0 = Date.now(); await Promise.race([g.decode(), jeda(40000)]); await jeda(1500); return el('share-goal-label').textContent + ' · gambar ' + g.naturalWidth + ' px, ' + (Date.now() - t0) + ' ms';")
-        let kartu = try hasil(90); foto("09-kartu-bagikan")
+        let kartu = try hasil(120); foto("09-kartu-bagikan")
         XCTAssertTrue(kartu.contains("Beli Tanah") && kartu.contains("gambar 480 px"), kartu)
         buka("openShareModal(); await jeda(800); const t0 = Date.now(); await klik('Simpan Gambar'); while (!el('toast').textContent && Date.now() - t0 < 60000) await jeda(500); return el('toast').textContent + ' ' + (Date.now() - t0) + ' ms';")
-        let bagi = try hasil(110)
+        let bagi = try hasil(150)
         Thread.sleep(forTimeInterval: 6)
         foto("10-lembar-berbagi")
         XCTAssertTrue(bagi.contains("Simpan Gambar"), bagi)
     }
 
     func test4_Pengingat() throws {
-        buka("switchScreen('settings'); await jeda(800); el('saklar-ingat').click(); await jeda(25000); return el('saklar-ingat').getAttribute('aria-checked') + ' ' + el('ingat-tanggal').value;")
+        buka("switchScreen('settings'); await jeda(800); el('saklar-ingat').click(); await tunggu(() => el('saklar-ingat').getAttribute('aria-checked') === 'true', 80000); return el('saklar-ingat').getAttribute('aria-checked') + ' ' + el('ingat-tanggal').value;")
         let izin = papan.buttons.matching(NSPredicate(format: "label IN {'Allow', 'Izinkan'}")).firstMatch
         XCTAssertTrue(izin.waitForExistence(timeout: 30), "Dialog izin notifikasi tidak muncul")
         foto("11-izin-notifikasi")
         izin.tap()
-        XCTAssertTrue(try hasil(90).contains("true 1")); foto("12-pengaturan")
+        XCTAssertTrue(try hasil(120).contains("true 1")); foto("12-pengaturan")
     }
 
     // Skrip di luar tes terus mengirim "wajah cocok" ke simulasi
     func test5_Kunci() throws {
-        buka("switchScreen('settings'); await jeda(800); el('saklar-kunci').click(); await jeda(12000); return el('saklar-kunci').getAttribute('aria-checked');")
+        buka("switchScreen('settings'); await jeda(800); el('saklar-kunci').click(); await tunggu(() => el('saklar-kunci').getAttribute('aria-checked') === 'true', 60000); return el('saklar-kunci').getAttribute('aria-checked');")
         XCTAssertTrue(try hasil(90).contains("true"), "Kunci tidak menyala"); foto("13-kunci-menyala")
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)

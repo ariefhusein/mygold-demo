@@ -152,6 +152,8 @@ extension WebModel: WKScriptMessageHandlerWithReply {
                 let goal = SharedData.goal.map { "\($0.purpose) \($0.ownedGram)/\($0.targetGram)" } ?? "kosong"
                 report = "\(value ?? "") | widget: \(goal)"
             } catch { report = "GAGAL: \(error)" }
+            // Mesin uji bisa lambat menggambar; tunggu dua bingkai supaya tangkapan layar tidak kosong.
+            _ = try? await webView.callAsyncJavaScript("await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise(r => setTimeout(r, 30000))])", contentWorld: .page)
             try? report.write(toFile: path, atomically: true, encoding: .utf8)
         }
     }
