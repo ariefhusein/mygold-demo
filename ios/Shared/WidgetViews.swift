@@ -25,7 +25,7 @@ struct PriceSmallView: View {
             Text("Buyback").font(.caption2).foregroundStyle(.white.opacity(0.75))
             Text(Format.rupiah(antam?.buyback)).font(.footnote.weight(.bold)).foregroundStyle(Palette.gold)
                 .minimumScaleFactor(0.7).lineLimit(1)
-            Text("Per \(Format.day(prices?.date))").font(.system(size: 10)).foregroundStyle(.white.opacity(0.6)).padding(.top, 2)
+            Text("Per \(Format.day(antam?.date ?? prices?.date))").font(.system(size: 10)).foregroundStyle(.white.opacity(0.6)).padding(.top, 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }

@@ -29,6 +29,19 @@ jobs:
           cd ios
           set -o pipefail
           xcodebuild build-for-testing -project MyGold.xcodeproj -scheme MyGold -destination "generic/platform=iOS Simulator" ONLY_ACTIVE_ARCH=NO -derivedDataPath build/dd | grep -E "error|warning: |BUILD|Compiling" | tee build/bangun.txt
+      - name: Periksa versi rilis
+        run: |
+          cd ios
+          set -o pipefail
+          xcodebuild build -project MyGold.xcodeproj -scheme MyGold -configuration Release -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO -derivedDataPath build/rilis | grep -E "error|warning: |BUILD" | tee build/rilis.txt
+          A=build/rilis/Build/Products/Release-iphoneos/MyGold.app
+          {
+            find $A -name "PrivacyInfo.xcprivacy" -o -name "*.appex"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleLocalizations" -c "Print :MinimumOSVersion" -c "Print :DTSDKName" $A/Info.plist
+            grep -c "UJI_JS\|galeriWidget" $A/MyGold || true
+            du -sh $A
+          } | tee -a build/rilis.txt
+          test $(find $A -name PrivacyInfo.xcprivacy | wc -l) -eq 2
       - name: Nyalakan iPhone simulasi
         run: |
           xcrun simctl list devices available | grep iPhone

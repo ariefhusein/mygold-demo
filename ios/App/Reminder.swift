@@ -14,6 +14,13 @@ struct Reminder: Codable {
         UserDefaults.standard.data(forKey: "pengingat").flatMap { try? JSONDecoder().decode(Reminder.self, from: $0) } ?? Reminder()
     }
 
+    /// Pengingat dianggap mati bila izin notifikasinya dicabut di Pengaturan iPhone.
+    static func current() async -> Reminder {
+        var reminder = saved
+        if reminder.enabled, await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied { reminder.enabled = false }
+        return reminder
+    }
+
     /// Mengembalikan false bila izin notifikasi ditolak.
     func save() async -> Bool {
         let center = UNUserNotificationCenter.current()

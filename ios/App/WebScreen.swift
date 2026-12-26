@@ -74,6 +74,10 @@ final class WebModel: NSObject, ObservableObject {
         if isReady { webView.evaluateJavaScript("bukaDariWidget('\(screen)')") } else { pendingScreen = screen }
     }
 
+    func dismissSheets() {
+        webView.window?.rootViewController?.dismiss(animated: false)
+    }
+
     private var presenter: UIViewController? {
         var top = webView.window?.rootViewController
         while let next = top?.presentedViewController { top = next }
@@ -116,7 +120,7 @@ extension WebModel: WKScriptMessageHandlerWithReply {
             case "target":
                 updateGoal(body)
             case "pengaturan":
-                let reminder = Reminder.saved
+                let reminder = await Reminder.current()
                 return (["kunci": lock?.isEnabled ?? false, "namaKunci": AppLock.methodName ?? "",
                          "ingat": reminder.enabled, "tanggal": reminder.day, "jam": reminder.hour, "menit": reminder.minute], nil)
             case "kunci":

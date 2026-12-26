@@ -19,6 +19,7 @@ targets:
       - App
       - Shared
       - Assets.xcassets
+      - Privasi/Aplikasi
       - path: build/Web
         type: folder
     dependencies:
@@ -32,6 +33,7 @@ targets:
       properties:
         CFBundleDisplayName: MyGold ID
         CFBundleDevelopmentRegion: id
+        CFBundleLocalizations: [id]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleURLTypes: [{ CFBundleURLName: mygoldid, CFBundleURLSchemes: [mygoldid] }]
@@ -48,7 +50,7 @@ targets:
   MyGoldWidget:
     type: app-extension
     platform: iOS
-    sources: [Widget, Shared]
+    sources: [Widget, Shared, Privasi/Widget]
     entitlements:
       path: build/MyGoldWidget.entitlements
       properties:

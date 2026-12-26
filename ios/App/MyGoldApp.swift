@@ -5,6 +5,8 @@ struct MyGoldApp: App {
     @StateObject private var lock = AppLock()
     @StateObject private var web = WebModel()
     @Environment(\.scenePhase) private var phase
+    // Dialog Face ID sendiri membuat aplikasi sempat tidak aktif; tanpa penanda ini, menekan Batal memunculkannya lagi terus.
+    @State private var shouldAskUnlock = true
 
     var body: some Scene {
         WindowGroup {
@@ -32,8 +34,16 @@ struct MyGoldApp: App {
         .onAppear { web.lock = lock }
         .onOpenURL { url in web.open(screen: url.host() ?? "") }
         .onChange(of: phase, initial: true) { _, now in
-            if now == .background { lock.lockIfEnabled() }
-            if now == .active { Task { await lock.unlock() } }
+            if now == .background {
+                shouldAskUnlock = true
+                lock.lockIfEnabled()
+                // Lembar berbagi dan pemilih berkas tampil di atas layar kunci, jadi ditutup dulu.
+                if lock.isLocked { web.dismissSheets() }
+            }
+            if now == .active, shouldAskUnlock {
+                shouldAskUnlock = false
+                Task { await lock.unlock() }
+            }
         }
     }
 }

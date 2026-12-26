@@ -22,11 +22,19 @@
   document.querySelector('[onclick="openRateApp()"]').remove();
   $('btn-export-ios').remove();
   $('share-badge-play').parentElement.remove();
-  $('share-badge-apple').parentElement.querySelector('.text-left div').textContent = 'Unduh di';
+  // Apple melarang lencana App Store buatan sendiri dan logo Apple, jadi cukup tulisan
+  $('share-badge-apple').style.display = 'none';
+  const lencana = $('share-badge-apple').parentElement.querySelector('.text-left');
+  lencana.style.textAlign = 'center';
+  lencana.firstElementChild.textContent = 'Cari MyGold ID di';
   ['kyc-province', 'kyc-job'].forEach(id => {
     const label = $(id).parentElement.querySelector('label');
     label.insertAdjacentHTML('beforeend', ' <span style="text-transform:none;letter-spacing:0;font-weight:500">(boleh dilewati)</span>');
   });
+
+  const infoAkun = [...document.querySelectorAll('#screen-auth p')].find(p => p.textContent.includes('lokal di browser'));
+  infoAkun.innerHTML = infoAkun.innerHTML.replace('lokal di browser', 'di dalam iPhone');
+  $('feedback-model').placeholder = 'Tipe iPhone, contoh: iPhone 15';
 
   // Isi yang digulir tidak bertabrakan dengan jam dan baterai
   document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:30;pointer-events:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)"></div>');

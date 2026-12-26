@@ -3050,13 +3050,15 @@
       const drawBadge = (x, title) => {
         rrPath(ctx, x, 1188, 232, 74, 18);
         ctx.fillStyle = '#0F172A'; ctx.fill();
-        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        const textX = IN_IOS_APP ? x + 116 : x + 56;
+        ctx.textAlign = IN_IOS_APP ? 'center' : 'left'; ctx.textBaseline = 'middle';
         ctx.fillStyle = '#CBD5E1';
         ctx.font = `500 16px ${fontFamily}`;
-        ctx.fillText(IN_IOS_APP ? 'Unduh di' : 'Segera di', x + 56, 1213);
+        ctx.fillText(IN_IOS_APP ? 'Cari MyGold ID di' : 'Segera di', textX, 1213);
         ctx.fillStyle = '#FFFFFF';
         ctx.font = `700 23px ${fontFamily}`;
-        ctx.fillText(title, x + 56, 1239);
+        ctx.fillText(title, textX, 1239);
+        if (IN_IOS_APP) return;
         // Logo toko digambar dari SVG yang sama dengan pratinjau
         const icon = document.getElementById(title === 'App Store' ? 'share-badge-apple' : 'share-badge-play');
         ctx.save();
