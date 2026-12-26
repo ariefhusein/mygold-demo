@@ -16,7 +16,8 @@ jobs:
       - name: Siapkan proyek
         run: |
           xcodebuild -version
-          brew install xcodegen
+          curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o /tmp/xg.zip && unzip -q /tmp/xg.zip -d /tmp
+          export PATH=/tmp/xcodegen/bin:$PATH
           ios/siapkan.sh
       - name: Nyalakan iPhone simulasi
         run: |
