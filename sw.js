@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mygold-id-v2.17';
+const CACHE_NAME = 'mygold-id-v2.18';
 const ASSETS = [
   './',
   './index.html',

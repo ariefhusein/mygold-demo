@@ -1465,7 +1465,7 @@
         </div>
 
         <p class="text-center text-[10px] text-faint pb-2 leading-relaxed">
-          MyGold ID v2.17 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
+          MyGold ID v2.18 · Bukan afiliasi resmi merek mana pun. · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:opacity-80">Kebijakan Privasi</a>
         </p>
       </div>
     </section>
@@ -2830,7 +2830,14 @@
     }
 
     const IS_ANDROID = /Android/i.test(navigator.userAgent);
-    const SHARE_FILE_NAME = 'MyGold-ID-Progres-Tabungan.png';
+    // Nama selalu berbeda supaya Chrome tidak bertanya "Download file again?".
+    function shareFileName() {
+      const now = new Date();
+      const two = n => String(n).padStart(2, '0');
+      const date = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+      const time = `${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
+      return `MyGold-ID-${date}-${time}.png`;
+    }
 
     async function renderShareCard() {
       const pf = computePortfolio();
@@ -3034,7 +3041,7 @@
 
     // Mengembalikan false bila HP tidak mendukung berbagi berkas.
     async function openShareSheet(blob) {
-      const file = new File([blob], SHARE_FILE_NAME, { type: 'image/png' });
+      const file = new File([blob], shareFileName(), { type: 'image/png' });
       if (!navigator.canShare || !navigator.canShare({ files: [file] })) return false;
       await navigator.share({ files: [file], title: 'Progres Tabungan MyGold ID' });
       return true;
@@ -3044,7 +3051,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = SHARE_FILE_NAME;
+      a.download = shareFileName();
       document.body.appendChild(a);
       a.click();
       a.remove();
