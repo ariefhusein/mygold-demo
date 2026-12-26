@@ -2580,7 +2580,7 @@
       if (reached) {
         goalCard.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <div>
+            <div class="min-w-0">
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-green-soft c-green">Target Tercapai!</span>
               <p class="text-sm font-extrabold text-main mt-1">${fmtGram(target)} · ${esc(state.goal.purpose)}</p>
             </div>
@@ -2589,6 +2589,10 @@
               <button onclick="openKycScreen(true)" class="px-2.5 py-1.5 rounded-xl btn-gold text-[11px] font-bold">Target Baru</button>
             </div>
           </div>
+          <div class="w-full h-2 subtle-bg rounded-full overflow-hidden mt-3">
+            <div class="h-full rounded-full" style="width:100%; background: var(--accent-gold); box-shadow: var(--glow-gold);"></div>
+          </div>
+          <p class="mt-1.5 text-[11px] font-semibold text-muted">${state.hideBalance ? `•• dari ${fmtGram(target)}` : `${fmtOwned(pf.totalWeight)} dari ${fmtGram(target)} (${Math.floor(pf.totalWeight / target * 100)}%)`}</p>
         `;
       } else {
         goalCard.innerHTML = `
