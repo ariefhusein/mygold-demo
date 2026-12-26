@@ -41,16 +41,20 @@ struct PriceMediumView: View {
                 Spacer()
                 Text("Per \(Format.day(prices?.date))").font(.system(size: 10)).foregroundStyle(.white.opacity(0.7))
             }
-            row("Antam", prices?.latest.antam)
-            row("Galeri24", prices?.latest.galeri24)
-            row("UBS", prices?.latest.ubs)
+            row("Antam", prices?.latest.antam, day: prices?.date)
+            row("Galeri24", prices?.latest.galeri24, day: prices?.date)
+            row("UBS", prices?.latest.ubs, day: prices?.date)
         }
         .frame(maxHeight: .infinity)
     }
 
-    private func row(_ name: String, _ entry: PriceFile.Entry?) -> some View {
+    private func row(_ name: String, _ entry: PriceFile.Entry?, day: String?) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(name).font(.footnote.weight(.semibold)).foregroundStyle(.white)
+            // Tanggal ditulis hanya bila harga merek ini lebih lama dari tanggal di judul
+            if let own = entry?.date, own != day {
+                Text(Format.day(own)).font(.system(size: 9.5)).foregroundStyle(.white.opacity(0.7))
+            }
             Spacer()
             ChangeText(value: entry?.change_rp)
             VStack(alignment: .trailing, spacing: 0) {

@@ -88,7 +88,9 @@ final class WebModel: NSObject, ObservableObject {
         guard let presenter else { return }
         let url = URL.temporaryDirectory.appending(path: (name as NSString).lastPathComponent)
         try image.write(to: url)
-        presenter.present(UIActivityViewController(activityItems: [url], applicationActivities: nil), animated: true)
+        let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        sheet.completionWithItemsHandler = { _, _, _, _ in try? FileManager.default.removeItem(at: url) }
+        presenter.present(sheet, animated: true)
     }
 }
 

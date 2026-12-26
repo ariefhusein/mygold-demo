@@ -1,4 +1,50 @@
 // Tambahan khusus aplikasi iPhone. Berjalan setelah skrip utama di index.html.
+
+// SHA-256 biasa. crypto.subtle tidak tersedia di alamat mygold-app://.
+const sha256 = (() => {
+  const K = [], H0 = [];
+  const pecahan = x => ((x - Math.floor(x)) * 4294967296) | 0;
+  for (let n = 2; K.length < 64; n++) {
+    let prima = true;
+    for (let i = 2; i * i <= n; i++) if (n % i === 0) { prima = false; break; }
+    if (!prima) continue;
+    if (H0.length < 8) H0.push(pecahan(Math.sqrt(n)));
+    K.push(pecahan(Math.cbrt(n)));
+  }
+  const W = new Int32Array(64);
+  return bytes => {
+    const panjang = bytes.length, data = new Uint8Array(((panjang + 72) >> 6) << 6), view = new DataView(data.buffer);
+    data.set(bytes);
+    data[panjang] = 128;
+    view.setUint32(data.length - 4, panjang * 8);
+    const h = H0.slice();
+    for (let awal = 0; awal < data.length; awal += 64) {
+      let [a, b, c, d, e, f, g, k] = h;
+      for (let i = 0; i < 64; i++) {
+        if (i < 16) W[i] = view.getInt32(awal + i * 4);
+        else {
+          const x = W[i - 15], y = W[i - 2];
+          W[i] = W[i - 16] + W[i - 7] + ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)) + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10));
+        }
+        const t1 = (k + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0;
+        const t2 = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        k = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      [a, b, c, d, e, f, g, k].forEach((v, i) => { h[i] = (h[i] + v) | 0; });
+    }
+    const hasil = new Uint8Array(32), keluar = new DataView(hasil.buffer);
+    h.forEach((v, i) => keluar.setInt32(i * 4, v));
+    return hasil;
+  };
+})();
+function sidikKuat(garam, sandi, putaran = 20000) {
+  const isi = new TextEncoder().encode(garam + ':' + sandi);
+  const gabung = new Uint8Array(32 + isi.length);
+  gabung.set(isi, 32);
+  for (let i = 0; i < putaran; i++) gabung.set(sha256(gabung));
+  return [...gabung.subarray(0, 32)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 (() => {
   const { post, model, ios } = window.MyGoldNative;
   const $ = id => document.getElementById(id);
@@ -31,6 +77,16 @@
     const label = $(id).parentElement.querySelector('label');
     label.insertAdjacentHTML('beforeend', ' <span style="text-transform:none;letter-spacing:0;font-weight:500">(boleh dilewati)</span>');
   });
+
+  // Terjemahan Inggris baru sebagian, jadi pilihannya belum ditampilkan
+  $('lg-en').closest('.card').style.display = 'none';
+
+  // Kata sandi disimpan sebagai sidik SHA-256 berulang dengan garam acak milik HP ini, bukan sidik pendek versi web.
+  const GARAM = 'mygold_garam';
+  if (!localStorage.getItem(GARAM)) {
+    localStorage.setItem(GARAM, [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''));
+  }
+  window.simpleHash = sandi => 's2_' + sidikKuat(localStorage.getItem(GARAM), sandi);
 
   const infoAkun = [...document.querySelectorAll('#screen-auth p')].find(p => p.textContent.includes('lokal di browser'));
   infoAkun.innerHTML = infoAkun.innerHTML.replace('lokal di browser', 'di dalam iPhone');
@@ -70,6 +126,11 @@
   }
   ['switchScreen', 'applyTheme', 'renderPortfolio', 'setTheme'].forEach(name => wrap(name, syncNative));
   $('bottom-nav').addEventListener('click', () => post('getar'));
+
+  // Akun terakhir dihapus: pengingatnya ikut dimatikan
+  $('modal-confirm-btn').addEventListener('click', () => setTimeout(() => {
+    if (!currentEmail && !Object.keys(getAccounts()).length && nyala('saklar-ingat')) post('pengingat', { nyala: false }).then(muatPengaturan);
+  }));
 
   window.bukaDariWidget = name => { if (currentEmail && state.seenOnboarding) switchScreen(name); };
 

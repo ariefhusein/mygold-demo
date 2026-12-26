@@ -131,6 +131,15 @@ final class AlurUtama: XCTestCase {
         XCTAssertTrue(try hasil(120).contains("true 1")); foto("12-pengaturan")
     }
 
+    func test8_HapusAkun() throws {
+        buka("""
+        await klik('Profil'); await klik('Hapus Akun & Semua Data'); await klik('Hapus Semua'); await jeda(2500);
+        return Object.keys(getAccounts()).length + ' akun ' + ui.screen + ' ' + state.transactions.length + ' pengingat ' + el('saklar-ingat').getAttribute('aria-checked');
+        """)
+        let hapus = try hasil(); foto("20-akun-terhapus")
+        XCTAssertTrue(hapus.contains("0 akun auth 0 pengingat false") && hapus.contains("widget: kosong"), hapus)
+    }
+
     // Skrip di luar tes terus mengirim "wajah cocok" ke simulasi
     func test5_Kunci() throws {
         // Simulasi kadang menolak percobaan pertama; tiap pesan dicatat supaya kegagalan tidak tersembunyi
