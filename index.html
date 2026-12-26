@@ -3,6 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <script>
+    // HP Android sempit (umumnya 360) dirender selebar iPhone 390, supaya ukuran tombol dan tulisan sama.
+    // Pengecilan dibatasi sekitar 10% agar layar sangat kecil tetap terbaca.
+    (function matchPhoneWidth() {
+      if (!/Android/i.test(navigator.userAgent)) return;
+      const meta = document.querySelector('meta[name="viewport"]');
+      const base = meta.content;
+      function apply() {
+        const w = screen.width;
+        const next = w < 390 && screen.height > w
+          ? base.replace('width=device-width, initial-scale=1.0', 'width=' + Math.min(390, Math.round(w * 1.1)))
+          : base;
+        if (meta.content !== next) meta.content = next;
+      }
+      apply();
+      window.addEventListener('orientationchange', () => setTimeout(apply, 200));
+    })();
+  </script>
   <title>MyGold ID — Catat Aset Emas</title>
   <meta name="description" content="Catat aset emas fisik & digital, pantau harga harian Antam, Galeri24, dan UBS, hitung estimasi untung otomatis, serta kalkulator zakat emas.">
   <link rel="manifest" href="manifest.json">
@@ -301,6 +319,9 @@
     .fade-in { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     input[type="date"], select { color-scheme: light; }
+    .date-field > span { font-size: 16px; }
+    .date-field > input { position: absolute; top: -10px; right: 0; bottom: -10px; left: -10px; width: calc(100% + 10px); height: calc(100% + 20px); opacity: 0; cursor: pointer; }
+    .date-field:focus-within { outline: 2px solid var(--accent-green); outline-offset: 4px; border-radius: 8px; }
     body.dark input[type="date"], body.dark select { color-scheme: dark; }
     .nav-active { color: var(--accent-green); }
     .seg-active { background: var(--bg-card); color: var(--text-main); box-shadow: 0 1px 4px rgba(0,0,0,0.1); border: 1px solid var(--border); }
@@ -1111,10 +1132,10 @@
 
             <div class="px-4 py-3">
               <div class="flex items-center justify-between">
-                <span class="text-sm font-medium text-main" id="price-label">Total harga dibayar</span>
+                <span class="text-sm font-medium text-main" id="price-label" style="white-space:nowrap">Total harga dibayar</span>
                 <div class="flex items-center gap-1">
                   <span class="text-sm font-semibold text-faint">Rp</span>
-                  <input id="input-price" type="text" inputmode="numeric" placeholder="2.300.000" oninput="formatRpInput(this); updatePriceCalc()" class="w-36 text-right font-bold text-sm text-main bg-transparent focus:outline-none">
+                  <input id="input-price" type="text" inputmode="numeric" placeholder="2.300.000" oninput="formatRpInput(this); updatePriceCalc()" style="width:min(128px,30vw)" class="text-right font-bold text-sm text-main bg-transparent focus:outline-none">
                 </div>
               </div>
               <div class="mt-2 flex items-center justify-between gap-2">
@@ -1126,7 +1147,11 @@
 
             <div class="px-4 py-3 flex items-center justify-between">
               <span class="text-sm font-medium text-main" data-i18n="lbl_date">Tanggal</span>
-              <input id="input-date" type="date" class="text-right font-semibold text-sm text-main bg-transparent focus:outline-none">
+              <div class="date-field relative flex items-center gap-1.5 shrink-0">
+                <span id="input-date-text" aria-hidden="true" class="font-semibold text-main whitespace-nowrap tabular-nums"></span>
+                <svg aria-hidden="true" class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                <input id="input-date" type="date" aria-label="Tanggal">
+              </div>
             </div>
 
             <div class="px-4 py-3 flex items-center justify-between" id="serial-row">
@@ -1199,7 +1224,11 @@
             </div>
             <div class="px-4 py-3 flex items-center justify-between">
               <span class="text-sm font-medium text-main">Tanggal cetak</span>
-              <input id="cetak-date" type="date" class="text-right font-semibold text-sm text-main bg-transparent focus:outline-none">
+              <div class="date-field relative flex items-center gap-1.5 shrink-0">
+                <span id="cetak-date-text" aria-hidden="true" class="font-semibold text-main whitespace-nowrap tabular-nums"></span>
+                <svg aria-hidden="true" class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                <input id="cetak-date" type="date" aria-label="Tanggal">
+              </div>
             </div>
             <div class="px-4 py-3 flex items-center justify-between">
               <span class="text-sm font-medium text-main">Nomor seri</span>
@@ -3307,7 +3336,7 @@
                 <div class="w-9 h-9 rounded-xl btn-gold text-[10px] font-bold flex items-center justify-center shrink-0">CF</div>
                 <div class="min-w-0">
                   <p class="font-bold text-sm text-main">${esc(tx.fromName)} → ${tgt.name}</p>
-                  <p class="text-[11px] text-muted">${tx.date} · ${hidden ? '•• g' : fmtOwned(tx.totalWeight)} (${tx.qty} keping)</p>
+                  <p class="text-[11px] text-muted">${esc(fmtShortDateId(tx.date, true))} · ${hidden ? '•• g' : fmtOwned(tx.totalWeight)} (${tx.qty} keping)</p>
                 </div>
               </div>
               <div class="text-right shrink-0">
@@ -3330,7 +3359,7 @@
                   <span class="font-bold text-sm text-main">${esc(meta.name)} · ${hidden ? '•• g' : fmtOwned(tx.totalWeight)}</span>
                   <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${isBuy ? 'bg-green-soft c-green' : 'bg-red-soft c-red'}">${isBuy ? 'Beli' : 'Jual'}</span>
                 </div>
-                <p class="text-[11px] text-muted mt-0.5">${tx.date} · ${hidden ? '••••' : fmtRp(perG)}/g</p>
+                <p class="text-[11px] text-muted mt-0.5">${esc(fmtShortDateId(tx.date, true))} · ${hidden ? '••••' : fmtRp(perG)}/g</p>
                 ${invBtn}
               </div>
             </div>
@@ -4045,7 +4074,27 @@
       }
     }
 
+    // Input tanggal bawaan mengikuti bahasa HP (12/26/2026 atau 26/12/2026).
+    // Teksnya kita tulis sendiri supaya sama di semua HP; input aslinya tetap dipakai untuk memilih.
+    function setupDateField(id) {
+      const el = document.getElementById(id);
+      const text = document.getElementById(id + '-text');
+      const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+      const sync = () => { text.textContent = fmtShortDateId(native.get.call(el), true) || 'Pilih tanggal'; };
+      Object.defineProperty(el, 'value', {
+        configurable: true,
+        get() { return native.get.call(this); },
+        set(v) { native.set.call(this, v); sync(); }
+      });
+      el.addEventListener('input', sync);
+      el.addEventListener('change', sync);
+      el.addEventListener('click', () => { try { el.showPicker(); } catch (e) {} });
+      sync();
+    }
+
     // Boot
+    setupDateField('input-date');
+    setupDateField('cetak-date');
     loadState();
     populateProvinces();
     document.getElementById('cetak-date').value = localIsoToday();
