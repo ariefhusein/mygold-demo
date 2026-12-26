@@ -4,11 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <script>
+    // Di tab browser dan di Android, tinggi aplikasi mengikuti area yang terlihat supaya menu bawah
+    // tidak tertutup bilah alamat. Versi yang dipasang di layar utama iPhone tetap memakai tinggi penuh.
+    (function markVisibleHeight() {
+      const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+      if (!installed || /Android/i.test(navigator.userAgent)) document.documentElement.classList.add('fit-visible');
+    })();
     // HP Android sempit (umumnya 360) dirender selebar iPhone 390, supaya ukuran tombol dan tulisan sama.
     // Pengecilan dibatasi sekitar 10% agar layar sangat kecil tetap terbaca.
     (function matchPhoneWidth() {
       if (!/Android/i.test(navigator.userAgent)) return;
-      document.documentElement.classList.add('android');
       const meta = document.querySelector('meta[name="viewport"]');
       const base = meta.content;
       function apply() {
@@ -127,8 +132,8 @@
       flex-direction: column;
       overflow: hidden;
     }
-    /* Chrome Android: 100lvh menghitung area di balik bilah alamat, sehingga menu bawah terpotong di browser. */
-    @media (max-width: 639px) { .android .app-shell { height: 100dvh; } }
+    /* 100lvh menghitung area di balik bilah alamat, sehingga menu bawah terpotong di Chrome dan Safari. */
+    @media (max-width: 639px) { .fit-visible .app-shell { height: 100dvh; } }
     @media (min-width: 640px) {
       body { padding: 16px 0; display: flex; align-items: center; justify-content: center; }
       .app-shell {
