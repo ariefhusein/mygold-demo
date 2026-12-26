@@ -1446,6 +1446,15 @@
             <svg class="w-4 h-4 text-faint shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
           </button>
 
+          <!-- Muncul di iPhone setelah APP_STORE_URL diisi -->
+          <button onclick="exportForIosApp()" id="btn-export-ios" class="hidden w-full px-4 py-3.5 flex items-center justify-between text-left">
+            <div>
+              <p class="text-sm font-semibold text-main">Pindahkan ke Aplikasi iPhone</p>
+              <p class="text-[11px] text-muted">Simpan berkas, lalu buka dari Profil di aplikasi App Store</p>
+            </div>
+            <svg class="w-4 h-4 c-green shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>
+          </button>
+
           <button onclick="openFeedbackModal()" class="w-full px-4 py-3.5 flex items-center justify-between text-left">
             <div>
               <p class="text-sm font-semibold text-main">Kirim Masukan &amp; Usul Fitur</p>
@@ -1995,6 +2004,31 @@
     }
     const PLAY_STORE_URL = '';
     const APP_STORE_URL = '';
+    if (APP_STORE_URL && !IN_IOS_APP && /iPhone|iPod/.test(navigator.userAgent)) {
+      document.getElementById('btn-export-ios').classList.remove('hidden');
+    }
+
+    // Berkas pindahan dibaca oleh ios/Web/native.js. Kata sandi tidak ikut disimpan.
+    async function exportForIosApp() {
+      if (!state.transactions.length) { showToast('Belum ada transaksi untuk dipindahkan'); return; }
+      const { goal, avatarImg, transactions } = state;
+      const json = JSON.stringify({ app: 'mygold-id', jenis: 'pindahan', versi: 1, state: { goal, avatarImg, transactions } });
+      const file = new File([json], `MyGold-ID-pindahan-${localIsoToday()}.json`, { type: 'application/json' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file] });
+        } else {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(file);
+          a.download = file.name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        }
+        showToast('Berkas dibuat. Buka aplikasi MyGold ID, lalu Profil, Ambil Catatan dari Versi Web');
+      } catch (e) {
+        if (e.name !== 'AbortError') showToast('Berkas gagal dibuat, coba lagi');
+      }
+    }
     let feedbackCategory = 'Usul Fitur';
 
     function setFeedbackCat(cat) {

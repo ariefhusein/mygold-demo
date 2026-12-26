@@ -20,6 +20,7 @@
   cetakFilter.parentElement.classList.replace('grid-cols-4', 'grid-cols-3');
   const backupRow = document.querySelector('[onclick="notifyBackupSoon()"]');
   document.querySelector('[onclick="openRateApp()"]').remove();
+  $('btn-export-ios').remove();
   $('share-badge-play').parentElement.remove();
   $('share-badge-apple').parentElement.querySelector('.text-left div').textContent = 'Unduh di';
   ['kyc-province', 'kyc-job'].forEach(id => {
