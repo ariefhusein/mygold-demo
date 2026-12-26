@@ -1,0 +1,123 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project MyGold.xcodeproj -scheme MyGold -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -resultBundlePath build/hasil.xcresult -parallel-testing-enabled NO "-only-testing:MyGoldUITests/AlurUtama/test1_DaftarDanCatat" "-only-testing:MyGoldUITests/AlurUtama/test2_BukaUlangDanLayarLain" "-only-testing:MyGoldUITests/AlurUtama/test5_Kunci"
+
+Writing result bundle at path:
+	/Users/runner/work/mygold-demo/mygold-demo/ios/build/hasil.xcresult
+
+2026-12-26 17:38:26.104174+0000 MyGoldUITests-Runner[32373:93371] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 17:38:49.956.
+Test Suite 'MyGoldUITests.xctest' started at 2026-12-26 17:38:49.957.
+Test Suite 'AlurUtama' started at 2026-12-26 17:38:49.957.
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' started.
+    t =     0.00s Start Test at 2026-12-26 17:38:49.961
+    t =     0.85s Set Up
+    t =     0.86s Terminate io.github.ariefhusein.mygold:0
+    t =     0.86s Open io.github.ariefhusein.mygold
+    t =     0.86s     Launch io.github.ariefhusein.mygold
+    t =    11.32s         Setting up automation session
+    t =    15.44s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: onboarding | widget: kosong | galat kunci: tidak ada
+    t =    40.54s Added attachment named '01-layar-depan'
+    t =    40.54s Terminate io.github.ariefhusein.mygold:33477
+    t =    43.59s Open io.github.ariefhusein.mygold
+    t =    43.59s     Launch io.github.ariefhusein.mygold
+    t =    45.68s         Setting up automation session
+    t =    49.90s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: kyc | widget: kosong | galat kunci: tidak ada
+    t =    65.20s Added attachment named '02-target'
+    t =    65.21s Terminate io.github.ariefhusein.mygold:34315
+    t =    66.22s Open io.github.ariefhusein.mygold
+    t =    66.22s     Launch io.github.ariefhusein.mygold
+    t =    67.80s         Setting up automation session
+    t =    72.34s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: 3 transaksi, 85 g | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =    92.09s Added attachment named '03-beranda'
+    t =    92.09s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' passed (97.121 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test2_BukaUlangDanLayarLain]' started.
+    t =     0.00s Start Test at 2026-12-26 17:40:27.083
+    t =     0.04s Set Up
+    t =     0.04s Terminate io.github.ariefhusein.mygold:34782
+    t =     5.11s Open io.github.ariefhusein.mygold
+    t =     5.11s     Launch io.github.ariefhusein.mygold
+    t =     5.96s         Setting up automation session
+    t =    12.38s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: budi@contoh.id 3 transaksi | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =    23.68s Added attachment named '04-tambah'
+    t =    23.68s Terminate io.github.ariefhusein.mygold:36108
+    t =    24.68s Open io.github.ariefhusein.mygold
+    t =    24.68s     Launch io.github.ariefhusein.mygold
+    t =    26.28s         Setting up automation session
+    t =    32.07s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: Harga per 26 Des 2026 · skala benar | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =    52.56s Added attachment named '05-harga'
+    t =    52.56s Terminate io.github.ariefhusein.mygold:36455
+    t =    53.58s Open io.github.ariefhusein.mygold
+    t =    53.58s     Launch io.github.ariefhusein.mygold
+    t =    54.99s         Setting up automation session
+    t =    59.93s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: ok | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =    71.96s Added attachment named '06-riwayat'
+    t =    71.96s Terminate io.github.ariefhusein.mygold:37111
+    t =    73.01s Open io.github.ariefhusein.mygold
+    t =    73.04s     Launch io.github.ariefhusein.mygold
+    t =    74.90s         Setting up automation session
+    t =    80.62s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: ok | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =    90.49s Added attachment named '07-profil'
+    t =    90.50s Terminate io.github.ariefhusein.mygold:37441
+    t =    91.52s Open io.github.ariefhusein.mygold
+    t =    91.52s     Launch io.github.ariefhusein.mygold
+    t =    92.14s         Setting up automation session
+    t =    96.79s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: budi@contoh.id beranda 3 | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =   112.89s Terminate io.github.ariefhusein.mygold:37947
+    t =   115.93s Open io.github.ariefhusein.mygold
+    t =   115.93s     Launch io.github.ariefhusein.mygold
+    t =   118.50s         Setting up automation session
+    t =   121.95s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: dark | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =   132.35s Added attachment named '08-beranda-gelap'
+    t =   132.36s Terminate io.github.ariefhusein.mygold:38374
+    t =   133.36s Open io.github.ariefhusein.mygold
+    t =   133.37s     Launch io.github.ariefhusein.mygold
+    t =   134.24s         Setting up automation session
+    t =   139.62s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: light | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =   152.40s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test2_BukaUlangDanLayarLain]' passed (155.564 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test5_Kunci]' started.
+    t =     0.00s Start Test at 2026-12-26 17:43:02.647
+    t =     0.02s Set Up
+    t =     0.03s Terminate io.github.ariefhusein.mygold:38999
+    t =     1.08s Open io.github.ariefhusein.mygold
+    t =     1.08s     Launch io.github.ariefhusein.mygold
+    t =     2.11s         Setting up automation session
+    t =     7.46s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: true [Kunci dinyalakan] | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =    31.07s Added attachment named '13-kunci-menyala'
+    t =    31.09s Pressing Home button
+    t =    33.90s Open io.github.ariefhusein.mygold
+    t =    33.92s     Activate io.github.ariefhusein.mygold
+    t =    37.48s         Wait for io.github.ariefhusein.mygold to idle
+    t =    43.99s Added attachment named '14-terkunci-1'
+    t =    46.25s Added attachment named '14-terkunci-2'
+    t =    48.08s Added attachment named '14-terkunci-3'
+    t =    49.95s Added attachment named '14-terkunci-4'
+    t =    59.83s Added attachment named '15-terbuka-lagi'
+    t =    59.83s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test5_Kunci]' passed (60.738 seconds).
+Test Suite 'AlurUtama' passed at 2026-12-26 17:44:03.386.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 313.423 (313.429) seconds
+Test Suite 'MyGoldUITests.xctest' passed at 2026-12-26 17:44:03.388.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 313.423 (313.431) seconds
+Test Suite 'Selected tests' passed at 2026-12-26 17:44:03.390.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 313.423 (313.434) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/mygold-demo/mygold-demo/ios/build/hasil.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
