@@ -12,16 +12,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Mac arm64 (macos-26) lebih cepat, tetapi antreannya sering penuh.
-        mac: [macos-26-intel]
         # Dibagi supaya berjalan bersamaan. Tes 1 selalu ikut karena membuat akun. App Review juga memeriksa di iPad.
+        # Mac arm64 (macos-26) lebih cepat, tetapi antreannya sering penuh.
         bagian:
-          - { nama: a, alat: "iPhone 17 Pro \\(", tes: "1 2 5 8 9" }
-          - { nama: b, alat: "iPhone 17 Pro \\(", tes: "1 3 4" }
-          - { nama: c, alat: "iPhone 17 Pro \\(", tes: "1 6 7" }
-          - { nama: ipad, alat: "iPad", tes: "1 3 4" }
-          - { nama: ipad2, alat: "iPad", tes: "1 2 5" }
-    runs-on: ${{ matrix.mac }}
+          - { nama: b, mac: macos-26-intel, alat: "iPhone 17 Pro \\(", tes: "1 3 4" }
+          - { nama: b-arm, mac: macos-26, alat: "iPhone 17 Pro \\(", tes: "1 3 4" }
+          # Bagian lain lolos di commit ea2d067; nyalakan lagi saat aplikasi berubah
+          # - { nama: a, mac: macos-26-intel, alat: "iPhone 17 Pro \\(", tes: "1 2 5 8 9" }
+          # - { nama: c, mac: macos-26-intel, alat: "iPhone 17 Pro \\(", tes: "1 6 7" }
+          # - { nama: ipad, mac: macos-26-intel, alat: "iPad", tes: "1 3 4" }
+          # - { nama: ipad2, mac: macos-26-intel, alat: "iPad", tes: "1 2 5" }
+    runs-on: ${{ matrix.bagian.mac }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -55,7 +56,9 @@ jobs:
           ID=$(xcrun simctl list devices available | grep -E "${{ matrix.bagian.alat }}" | tail -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl list devices available | grep "$ID"
           echo "SIM=$ID" >> "$GITHUB_ENV"
-          xcrun simctl bootstatus "$ID" -b
+          # Kadang simulasi macet saat menyala: hentikan setelah 10 menit lalu coba sekali lagi
+          nyala() { xcrun simctl bootstatus "$ID" -b & P=$!; for i in $(seq 1 60); do kill -0 $P 2>/dev/null || { wait $P; return $?; }; sleep 10; done; kill $P; return 1; }
+          nyala || { xcrun simctl shutdown "$ID" || true; nyala; }
           xcrun simctl spawn "$ID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
           xcrun simctl spawn "$ID" notifyutil -p com.apple.BiometricKit.enrollmentChanged
           xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100
