@@ -132,6 +132,12 @@ final class AlurUtama: XCTestCase {
         XCTAssertTrue(try hasil(120).contains("true 1")); foto("12-pengaturan")
     }
 
+    /// Memastikan pengirim kode bisa dihubungi dari dalam aplikasi. Permintaan ini sengaja ditolak, jadi tidak ada email terkirim.
+    func test9_LupaKataSandi() throws {
+        buka("const r = await fetch(FORGOT_URL, { method: 'POST', body: JSON.stringify({ aksi: 'uji', email: 'uji@contoh.id' }) }); return JSON.stringify(await r.json());")
+        let jawaban = try hasil(); XCTAssertTrue(jawaban.contains("\"alasan\":\"aksi\""), jawaban)
+    }
+
     func test8_HapusAkun() throws {
         buka("""
         await klik('Profil'); await klik('Hapus Akun & Semua Data'); await klik('Hapus Semua'); await jeda(2500);
