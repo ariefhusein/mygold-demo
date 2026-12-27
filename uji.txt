@@ -1,0 +1,7 @@
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' started.
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' passed (179.676 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test3_Bagikan]' started.
+Test Case '-[MyGoldUITests.AlurUtama test3_Bagikan]' passed (87.172 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test4_Pengingat]' started.
+Test Case '-[MyGoldUITests.AlurUtama test4_Pengingat]' passed (52.932 seconds).
+** TEST EXECUTE SUCCEEDED **

@@ -1,0 +1,100 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project MyGold.xcodeproj -scheme MyGold -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -resultBundlePath build/hasil.xcresult -parallel-testing-enabled NO "-only-testing:MyGoldUITests/AlurUtama/test1_DaftarDanCatat" "-only-testing:MyGoldUITests/AlurUtama/test3_Bagikan" "-only-testing:MyGoldUITests/AlurUtama/test4_Pengingat"
+
+Writing result bundle at path:
+	/Users/runner/work/mygold-demo/mygold-demo/ios/build/hasil.xcresult
+
+2026-12-27 03:44:11.853086+0000 MyGoldUITests-Runner[32609:93648] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 03:44:40.844.
+Test Suite 'MyGoldUITests.xctest' started at 2026-12-27 03:44:40.847.
+Test Suite 'AlurUtama' started at 2026-12-27 03:44:40.848.
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' started.
+    t =     0.01s Start Test at 2026-12-27 03:44:40.857
+    t =     1.53s Set Up
+    t =     1.53s Terminate io.github.ariefhusein.mygold:0
+    t =     1.54s Open io.github.ariefhusein.mygold
+    t =     1.55s     Launch io.github.ariefhusein.mygold
+    t =    21.99s         Setting up automation session
+    t =    45.72s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: onboarding | widget: kosong | galat kunci: tidak ada
+    t =    85.08s Added attachment named '01-layar-depan'
+    t =    85.09s Terminate io.github.ariefhusein.mygold:33934
+    t =    93.16s Open io.github.ariefhusein.mygold
+    t =    93.17s     Launch io.github.ariefhusein.mygold
+    t =    95.95s         Setting up automation session
+    t =   107.06s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: kyc | widget: kosong | galat kunci: tidak ada
+    t =   125.42s Added attachment named '02-target'
+    t =   125.42s Terminate io.github.ariefhusein.mygold:35265
+    t =   129.44s Open io.github.ariefhusein.mygold
+    t =   129.44s     Launch io.github.ariefhusein.mygold
+    t =   131.17s         Setting up automation session
+    t =   140.83s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: 3 transaksi, 85 g | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =   167.89s Added attachment named '03-beranda'
+    t =   167.90s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' passed (179.676 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test3_Bagikan]' started.
+    t =     0.00s Start Test at 2026-12-27 03:47:40.536
+    t =     0.04s Set Up
+    t =     0.05s Terminate io.github.ariefhusein.mygold:35988
+    t =     2.07s Open io.github.ariefhusein.mygold
+    t =     2.08s     Launch io.github.ariefhusein.mygold
+    t =     4.18s         Setting up automation session
+    t =    13.94s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: Beli Tanah · 500 g · gambar 480 px, 2279 ms | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =    31.71s Added attachment named '09-kartu-bagikan'
+    t =    31.72s Terminate io.github.ariefhusein.mygold:37186
+    t =    36.74s Open io.github.ariefhusein.mygold
+    t =    36.74s     Launch io.github.ariefhusein.mygold
+    t =    40.18s         Setting up automation session
+    t =    50.10s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: Pilih "Simpan Gambar" atau bagikan 3294 ms | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =    75.35s Added attachment named '10-lembar-berbagi'
+    t =    75.36s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test3_Bagikan]' passed (87.172 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test4_Pengingat]' started.
+    t =     0.00s Start Test at 2026-12-27 03:49:07.708
+    t =     0.05s Set Up
+    t =     0.05s Terminate io.github.ariefhusein.mygold:37996
+    t =     1.10s Open io.github.ariefhusein.mygold
+    t =     1.10s     Launch io.github.ariefhusein.mygold
+    t =     3.29s         Setting up automation session
+    t =    13.38s         Wait for io.github.ariefhusein.mygold to idle
+    t =    34.50s Waiting 30.0s for Button (First Match) to exist
+    t =    35.53s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    35.54s         Checking existence of `Button (First Match)`
+    t =    36.80s         Capturing element debug description
+    t =    37.53s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    37.53s         Checking existence of `Button (First Match)`
+    t =    39.95s         Capturing element debug description
+    t =    40.58s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    40.63s         Checking existence of `Button (First Match)`
+    t =    42.35s         Capturing element debug description
+    t =    42.54s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    42.55s         Checking existence of `Button (First Match)`
+    t =    45.36s Added attachment named '11-izin-notifikasi'
+    t =    45.38s Tap Button (First Match)
+    t =    45.38s     Wait for com.apple.springboard to idle
+    t =    45.39s     Find the Button (First Match)
+    t =    46.07s     Check for interrupting elements affecting "Allow" Button
+    t =    46.47s     Synthesize event
+    t =    47.02s     Wait for com.apple.springboard to idle
+HASIL: true 1 | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =    52.12s Added attachment named '12-pengaturan'
+    t =    52.13s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test4_Pengingat]' passed (52.932 seconds).
+Test Suite 'AlurUtama' passed at 2026-12-27 03:50:00.640.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 319.780 (319.792) seconds
+Test Suite 'MyGoldUITests.xctest' passed at 2026-12-27 03:50:00.642.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 319.780 (319.795) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 03:50:00.644.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 319.780 (319.800) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/mygold-demo/mygold-demo/ios/build/hasil.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
