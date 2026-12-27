@@ -1,0 +1,83 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EB260F46-A34B-4CF2-9662-7A950DF02A9D",
+        "deviceName" : "iPad (A16)",
+        "exportedFileName" : "FA509482-DA9E-4347-9EE3-30D0158A653D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "03-beranda_0_0C3F9E8E-7C31-4816-AF17-FAD0C7DB11BF.png",
+        "timestamp" : 1798334335.135
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EB260F46-A34B-4CF2-9662-7A950DF02A9D",
+        "deviceName" : "iPad (A16)",
+        "exportedFileName" : "9C502E4D-1D20-41B7-8898-54F065572BCF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "02-target_0_8C393B9C-5462-41FE-A11C-3F44A7E78201.png",
+        "timestamp" : 1798334278.615
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EB260F46-A34B-4CF2-9662-7A950DF02A9D",
+        "deviceName" : "iPad (A16)",
+        "exportedFileName" : "23AA2A93-EEE1-4BDD-A4A5-24B749392D50.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "01-layar-depan_0_078CA760-B9A8-4974-BD02-83B345276D9F.png",
+        "timestamp" : 1798334205.507
+      }
+    ],
+    "testIdentifier" : "AlurUtama/test1_DaftarDanCatat()",
+    "testIdentifierURL" : "test://com.apple.xcode/MyGold/MyGoldUITests/AlurUtama/test1_DaftarDanCatat"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EB260F46-A34B-4CF2-9662-7A950DF02A9D",
+        "deviceName" : "iPad (A16)",
+        "exportedFileName" : "82A4262B-97B5-41A4-8AF5-D7DCB8C3443F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "10-lembar-berbagi_0_49CEDB75-3099-459B-8F9B-EFA3C151913D.png",
+        "timestamp" : 1798334415.718
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EB260F46-A34B-4CF2-9662-7A950DF02A9D",
+        "deviceName" : "iPad (A16)",
+        "exportedFileName" : "05EB829D-EFB7-453C-962E-AE12481CE2E9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "09-kartu-bagikan_0_578C029E-70C8-4E0E-BEAB-01B671A60179.png",
+        "timestamp" : 1798334371.732
+      }
+    ],
+    "testIdentifier" : "AlurUtama/test3_Bagikan()",
+    "testIdentifierURL" : "test://com.apple.xcode/MyGold/MyGoldUITests/AlurUtama/test3_Bagikan"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EB260F46-A34B-4CF2-9662-7A950DF02A9D",
+        "deviceName" : "iPad (A16)",
+        "exportedFileName" : "928F4A28-8F9F-40F5-B936-9CF2E2595198.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "12-pengaturan_0_4DF83A47-F895-4007-B9F7-FDF306124CA5.png",
+        "timestamp" : 1798334455.486
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EB260F46-A34B-4CF2-9662-7A950DF02A9D",
+        "deviceName" : "iPad (A16)",
+        "exportedFileName" : "DC8CB86B-FFA1-4B70-900F-E4877A237DF3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "11-izin-notifikasi_0_FE516293-7106-4C93-A4D1-DABA1D05B108.png",
+        "timestamp" : 1798334450.305
+      }
+    ],
+    "testIdentifier" : "AlurUtama/test4_Pengingat()",
+    "testIdentifierURL" : "test://com.apple.xcode/MyGold/MyGoldUITests/AlurUtama/test4_Pengingat"
+  }
+]
