@@ -1,0 +1,135 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project MyGold.xcodeproj -scheme MyGold -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -resultBundlePath build/hasil.xcresult -parallel-testing-enabled NO "-only-testing:MyGoldUITests/AlurUtama/test1_DaftarDanCatat" "-only-testing:MyGoldUITests/AlurUtama/test6_WidgetGaleri" "-only-testing:MyGoldUITests/AlurUtama/test7_WidgetDiLayarUtama"
+
+Writing result bundle at path:
+	/Users/runner/work/mygold-demo/mygold-demo/ios/build/hasil.xcresult
+
+2026-12-27 01:21:20.461090+0000 MyGoldUITests-Runner[35568:100960] [Default] Running tests...
+2026-12-27 01:21:20.573553+0000 MyGoldUITests-Runner[35568:101629] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-27 01:21:20.633568+0000 MyGoldUITests-Runner[35568:101629] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 01:21:31.062.
+Test Suite 'MyGoldUITests.xctest' started at 2026-12-27 01:21:31.063.
+Test Suite 'AlurUtama' started at 2026-12-27 01:21:31.064.
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' started.
+    t =     0.00s Start Test at 2026-12-27 01:21:31.067
+    t =     0.70s Set Up
+    t =     0.70s Terminate io.github.ariefhusein.mygold:0
+    t =     0.70s Open io.github.ariefhusein.mygold
+    t =     0.70s     Launch io.github.ariefhusein.mygold
+    t =     9.47s         Setting up automation session
+    t =    13.61s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: onboarding | widget: kosong | galat kunci: tidak ada
+    t =    39.14s Added attachment named '01-layar-depan'
+    t =    39.14s Terminate io.github.ariefhusein.mygold:36187
+    t =    41.23s Open io.github.ariefhusein.mygold
+    t =    41.24s     Launch io.github.ariefhusein.mygold
+    t =    42.14s         Setting up automation session
+    t =    46.04s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: kyc | widget: kosong | galat kunci: tidak ada
+    t =    59.34s Added attachment named '02-target'
+    t =    59.34s Terminate io.github.ariefhusein.mygold:37097
+    t =    60.36s Open io.github.ariefhusein.mygold
+    t =    60.39s     Launch io.github.ariefhusein.mygold
+    t =    60.96s         Setting up automation session
+    t =    64.76s         Wait for io.github.ariefhusein.mygold to idle
+HASIL: 3 transaksi, 85 g | widget: Beli Tanah 85.0/500.0 | galat kunci: tidak ada
+    t =    83.61s Added attachment named '03-beranda'
+    t =    83.62s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' passed (84.206 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test6_WidgetGaleri]' started.
+    t =     0.00s Start Test at 2026-12-27 01:22:55.273
+    t =     0.02s Set Up
+    t =     0.03s Open io.github.ariefhusein.mygold
+    t =     0.03s     Launch io.github.ariefhusein.mygold
+    t =     0.03s         Terminate io.github.ariefhusein.mygold:37693
+    t =     1.76s         Setting up automation session
+    t =     5.43s         Wait for io.github.ariefhusein.mygold to idle
+    t =    12.32s Added attachment named '16-widget'
+    t =    12.32s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test6_WidgetGaleri]' passed (12.836 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test7_WidgetDiLayarUtama]' started.
+    t =     0.00s Start Test at 2026-12-27 01:23:08.110
+    t =     0.02s Set Up
+    t =     0.03s Pressing Home button
+    t =     2.60s Press Application 'com.apple.springboard'[0.50, 0.62] for 3.0 seconds
+    t =     2.60s     Wait for com.apple.springboard to idle
+    t =     2.75s     Find the Application 'com.apple.springboard'
+    t =     3.06s     Check for interrupting elements affecting " " Application
+    t =     3.23s     Synthesize event
+    t =     3.23s         Find the Application 'com.apple.springboard'
+    t =     3.39s         Find the Application 'com.apple.springboard'
+    t =     3.57s         Find the Application 'com.apple.springboard'
+    t =     6.96s     Wait for com.apple.springboard to idle
+    t =     7.01s Waiting 15.0s for "Edit" Button to exist
+    t =     8.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =     8.04s         Checking existence of `"Edit" Button`
+    t =     8.91s Tap "Edit" Button
+    t =     8.91s     Wait for com.apple.springboard to idle
+    t =     8.95s     Find the "Edit" Button
+    t =    10.31s     Check for interrupting elements affecting "Edit" Button
+    t =    10.71s     Synthesize event
+    t =    14.79s     Wait for com.apple.springboard to idle
+    t =    16.24s Waiting 10.0s for "Add Widget" Button to exist
+    t =    17.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Widget" Button`
+    t =    17.31s         Checking existence of `"Add Widget" Button`
+    t =    18.03s Tap "Add Widget" Button
+    t =    18.03s     Wait for com.apple.springboard to idle
+    t =    18.04s     Find the "Add Widget" Button
+    t =    18.88s     Check for interrupting elements affecting "Add Widget" Button
+    t =    19.62s     Synthesize event
+    t =    20.09s     Wait for com.apple.springboard to idle
+    t =    23.87s Waiting 20.0s for SearchField (First Match) to exist
+    t =    24.87s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    24.88s         Checking existence of `SearchField (First Match)`
+    t =    25.34s Tap SearchField (First Match)
+    t =    25.34s     Wait for com.apple.springboard to idle
+    t =    25.36s     Find the SearchField (First Match)
+    t =    25.84s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    26.13s     Synthesize event
+    t =    27.85s     Wait for com.apple.springboard to idle
+    t =    28.67s Type 'MyGold' into "Search Widgets" SearchField
+    t =    28.67s     Wait for com.apple.springboard to idle
+    t =    29.44s     Find the "Search Widgets" SearchField
+    t =    30.68s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    31.17s     Synthesize event
+    t =    31.51s     Wait for com.apple.springboard to idle
+    t =    36.95s Added attachment named '17-cari-widget'
+    t =    36.95s Waiting 10.0s for Cell (First Match) to exist
+    t =    38.00s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    38.00s         Checking existence of `Cell (First Match)`
+    t =    38.46s Tap Cell (First Match)
+    t =    38.46s     Wait for com.apple.springboard to idle
+    t =    38.47s     Find the Cell (First Match)
+    t =    39.10s     Check for interrupting elements affecting "MyGold ID" Cell
+    t =    39.48s     Synthesize event
+    t =    40.68s     Wait for com.apple.springboard to idle
+    t =    47.45s Added attachment named '18-pilih-widget'
+    t =    47.45s Tap Button (First Match)
+    t =    47.45s     Wait for com.apple.springboard to idle
+    t =    47.46s     Find the Button (First Match)
+    t =    48.39s     Check for interrupting elements affecting " Add Widget" Button
+    t =    48.78s     Synthesize event
+    t =    54.32s     Wait for com.apple.springboard to idle
+    t =    55.28s Unable to monitor event loop
+2026-12-27 01:24:03.407273+0000 MyGoldUITests-Runner[35568:105120] [XPCErrors] [C:1] Error received: Connection interrupted.
+    t =    58.31s Pressing Home button
+    t =    78.79s Interface orientation changed to Unknown
+    t =    78.79s Interface orientation changed to Portrait
+    t =    78.79s Interface orientation changed to Portrait
+    t =    91.49s Added attachment named '19-widget-di-layar-utama'
+    t =    91.50s Tear Down
+Test Case '-[MyGoldUITests.AlurUtama test7_WidgetDiLayarUtama]' passed (103.415 seconds).
+Test Suite 'AlurUtama' passed at 2026-12-27 01:24:51.525.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 200.456 (200.461) seconds
+Test Suite 'MyGoldUITests.xctest' passed at 2026-12-27 01:24:51.526.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 200.456 (200.463) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 01:24:51.528.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 200.456 (200.466) seconds
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/mygold-demo/mygold-demo/ios/build/hasil.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
