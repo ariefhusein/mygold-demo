@@ -1,0 +1,11 @@
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' started.
+Test Case '-[MyGoldUITests.AlurUtama test1_DaftarDanCatat]' passed (183.246 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test2_BukaUlangDanLayarLain]' started.
+Test Case '-[MyGoldUITests.AlurUtama test2_BukaUlangDanLayarLain]' passed (142.547 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test5_Kunci]' started.
+Test Case '-[MyGoldUITests.AlurUtama test5_Kunci]' passed (54.549 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test8_HapusAkun]' started.
+Test Case '-[MyGoldUITests.AlurUtama test8_HapusAkun]' passed (36.866 seconds).
+Test Case '-[MyGoldUITests.AlurUtama test9_LupaKataSandi]' started.
+Test Case '-[MyGoldUITests.AlurUtama test9_LupaKataSandi]' passed (41.247 seconds).
+** TEST EXECUTE SUCCEEDED **
