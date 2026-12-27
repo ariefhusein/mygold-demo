@@ -119,6 +119,7 @@ final class AlurUtama: XCTestCase {
         let bagi = try hasil(150)
         Thread.sleep(forTimeInterval: 6)
         foto("10-lembar-berbagi")
+        XCTAssertEqual(app.state, .runningForeground, "Aplikasi tertutup saat lembar berbagi dibuka")
         XCTAssertTrue(bagi.contains("Simpan Gambar"), bagi)
     }
 

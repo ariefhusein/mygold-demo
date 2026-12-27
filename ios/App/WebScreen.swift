@@ -90,6 +90,12 @@ final class WebModel: NSObject, ObservableObject {
         try image.write(to: url)
         let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         sheet.completionWithItemsHandler = { _, _, _, _ in try? FileManager.default.removeItem(at: url) }
+        // Di iPad lembar ini berupa popover; tanpa titik asal, aplikasi langsung tertutup
+        if let popover = sheet.popoverPresentationController, let view = presenter.view {
+            popover.sourceView = view
+            popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
         presenter.present(sheet, animated: true)
     }
 }

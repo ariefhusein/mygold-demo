@@ -5,7 +5,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ios
+  group: ios-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   uji:
@@ -18,7 +18,7 @@ jobs:
         bagian:
           - { nama: a, alat: "iPhone 17 Pro \\(", tes: "1 2 5 8" }
           - { nama: b, alat: "iPhone 17 Pro \\(", tes: "1 3 4 6 7" }
-          - { nama: ipad, alat: "iPad", tes: "1 2 3" }
+          - { nama: ipad, alat: "iPad", tes: "1 2 3 4 5" }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
